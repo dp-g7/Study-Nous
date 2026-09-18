@@ -1081,3 +1081,49 @@ button:disabled { opacity:.42; cursor:not-allowed }
   }
   .app:after { opacity:.54; }
 }
+
+/* Readability pass: keep the same editorial typefaces, but give every visible
+   text layer a firmer ink weight. Display headlines stay elegant at 500; body
+   copy and controls move to 500/600 so they remain legible on the warm canvas. */
+body { font-weight:500; text-rendering:optimizeLegibility; }
+.avatar,
+.dock-label { font-weight:600; }
+.route-view h1,
+.route-view h2,
+.route-view h3,
+.route-view h1 em,
+.route-view h2 em,
+.route-view h3 em { font-weight:500; }
+.route-view p,
+.route-view small,
+.route-view label,
+.route-view input,
+.route-view textarea,
+.route-view time,
+.route-view .muted { font-weight:500; }
+.route-view strong,
+.route-view b { font-weight:600; }
+.route-view button { font-weight:600; }
+.route-view .eyebrow,
+.route-view .pill,
+.route-view .paper-tab,
+.route-view .step-label,
+.route-view .session-status,
+.route-view .timeline-card small,
+.route-view .weekdays,
+.route-view .range-labels,
+.route-view .privacy-note { font-weight:600; }
+
+/* The smaller mobile rules inherit the stronger weights rather than becoming
+   hairline text when the layout compacts. */
+@media (max-width:780px) {
+  .route-view p,
+  .route-view small,
+  .route-view label,
+  .route-view input,
+  .route-view textarea,
+  .route-view time { font-weight:500; }
+  .route-view strong,
+  .route-view b,
+  .route-view button { font-weight:600; }
+}
