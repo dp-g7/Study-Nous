@@ -458,26 +458,45 @@ button:disabled { opacity:.42; cursor:not-allowed }
   .dock-primary .dock-label { margin-top:0; }
 }
 
-/* Use the supplied crumpled paper everywhere the Home composition calls for parchment. */
+/* The supplied parchment is a real image layer, so it remains visible in every browser. */
 .logo-mark,
 .home-date,
-.home-date:before,
-.up-next-head>span,
+.up-next-head>span {
+  isolation:isolate;
+  overflow:visible;
+  background:none;
+}
+.logo-mark>img,
+.home-date>img,
+.up-next-head>span>img {
+  position:absolute;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  filter:sepia(.08) saturate(.88) contrast(1.08) brightness(1.08);
+}
+.logo-mark>img { inset:0; border-radius:inherit; object-position:43% 57%; }
+.logo-mark>svg { position:relative; z-index:1; }
+.home-date>img { inset:-2px -8px; width:calc(100% + 16px); height:calc(100% + 4px); object-position:44% 52%; clip-path:polygon(2% 12%,98% 0,100% 80%,4% 100%); }
+.up-next-head>span>img { inset:-1px -7px; width:calc(100% + 14px); height:calc(100% + 2px); object-position:61% 44%; clip-path:polygon(1% 11%,99% 0,97% 88%,3% 100%); }
+.home-date>b,
+.up-next-head>span>b { position:relative; z-index:1; font:inherit; font-weight:inherit; letter-spacing:inherit; }
+.home-date:before { display:none; }
 .tool-card:nth-child(2)>svg:first-child {
-  background-color:transparent;
+  background-color:#e9d7a6;
   background-image:url('/paper-texture.png');
   background-size:220px 147px;
   background-position:42% 62%;
-  background-blend-mode:normal;
 }
-.home-date { isolation:isolate; }
-.home-date:before { opacity:.72; background-size:220px 147px; background-position:58% 42%; }
 .hero-card .cta {
   background-color:#0b243c;
-  background-image:url('/paper-texture.png');
-  background-size:340px 227px;
-  background-position:48% 58%;
-  background-blend-mode:multiply;
+  background-image:linear-gradient(rgba(6,27,45,.78),rgba(6,27,45,.78)),url('/paper-texture.png');
+  background-size:100% 100%,340px 227px;
+  background-position:center,48% 58%;
+  background-blend-mode:normal,multiply;
 }
 
 @media (max-width:380px) {
