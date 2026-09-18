@@ -1127,3 +1127,44 @@ body { font-weight:500; text-rendering:optimizeLegibility; }
   .route-view b,
   .route-view button { font-weight:600; }
 }
+
+/* Final source-of-truth override for the original cream pass. Keeping this at
+   the end prevents the older mobile/deeper-beige declarations from winning;
+   the route-specific ::after atmosphere remains untouched. */
+:root { --canvas:#ddc9a7; }
+body { background:#ddc9a7; }
+.app,
+.app.route-home,
+.app.route-setup,
+.app.route-plan,
+.app.route-session,
+.app.route-quiz,
+.app.route-cards,
+.app.route-calendar,
+.app.route-library,
+.app.route-progress,
+.app.route-sounds {
+  background:radial-gradient(circle at 74% 4%,rgba(255,245,214,.38),transparent 33%),
+    radial-gradient(circle at 4% 64%,rgba(182,148,97,.17),transparent 29%),
+    linear-gradient(180deg,#eadfc9 0%,#dcc7a4 49%,#e5d5b6 100%) !important;
+}
+.ambient-a { background:#f3e3bd !important; }
+.ambient-b { background:#cbb283 !important; }
+@media (max-width:780px) {
+  body { background:#ddc9a7 !important; }
+  .app,
+  .app.route-home,
+  .app.route-setup,
+  .app.route-plan,
+  .app.route-session,
+  .app.route-quiz,
+  .app.route-cards,
+  .app.route-calendar,
+  .app.route-library,
+  .app.route-progress,
+  .app.route-sounds {
+    background:radial-gradient(circle at 74% 4%,rgba(255,245,214,.38),transparent 33%),
+      radial-gradient(circle at 4% 64%,rgba(182,148,97,.17),transparent 29%),
+      linear-gradient(180deg,#eadfc9 0%,#dcc7a4 49%,#e5d5b6 100%) !important;
+  }
+}
