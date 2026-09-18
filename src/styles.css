@@ -280,3 +280,85 @@ button:disabled { opacity:.42; cursor:not-allowed }
   :root { --page-x:16px }.home-intro .orb { display:none }.home-intro h1 { font-size:65px }.library-grid { grid-template-columns:1fr }.library-card { min-height:320px }.folder-visual { height:150px }.session-rail { grid-template-columns:1fr 1.2fr }.note-preview { padding:25px 20px }.summary-strip { gap:0 }.profile-hero { display:block }.profile-orb { margin-bottom:22px }.hero-visual { opacity:.65 }.card-face { padding:30px }.sound-sphere { width:158px; height:158px }
 }
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important } }
+
+/* Mobile home density is a product constraint: keep the whole dashboard glanceable. */
+@media (max-width:780px) {
+  .app { padding-bottom:84px; }
+  .topbar { height:62px; padding:9px 16px; }
+  .logo-mark { width:36px; height:36px; }
+  .page { padding-top:8px; padding-bottom:24px; }
+
+  .home-intro { min-height:78px; padding:7px 1px 10px; align-items:flex-end; }
+  .home-intro h1 { font-size:42px; line-height:.88; margin:12px 0 0; }
+  .home-intro .pill { padding:5px 9px; font-size:10px; }
+  .home-intro .orb,.collage-layer--home { display:none; }
+
+  .home-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .home-grid>.hero-card,.home-grid>.focus-card,.home-grid>.quick-actions { grid-column:1/-1; }
+
+  .hero-card { min-height:176px; padding:18px 17px; border-radius:26px; }
+  .hero-card h2 { max-width:245px; font-size:35px; line-height:.88; margin:24px 0 12px; }
+  .hero-card p { display:none; }
+  .hero-card .cta { font-size:10px; letter-spacing:.08em; }
+  .hero-visual { right:-8px; bottom:-9px; width:126px; height:126px; opacity:.58; }
+  .hero-visual .orb { width:92px; height:92px; }
+  .hero-visual .orbit-label { display:none; }
+  .hero-card .collage-home-pen { width:60px; right:0; bottom:4px; opacity:.56; }
+
+  .focus-card { min-height:150px; padding:16px 17px; border-radius:24px; }
+  .focus-card .card-head h3 { font-size:21px; margin-top:3px; }
+  .focus-card .card-head .pill { padding:5px 7px; font-size:9px; }
+  .focus-card .collage-home-progress { width:60px; right:-16px; top:8px; opacity:.45; }
+  .rhythm-bars { height:55px; margin:8px 0 5px; }
+  .rhythm-bars small { font-size:8px; }
+  .focus-total { margin-top:4px; }
+  .focus-total strong { font-size:18px; }
+  .focus-total span { font-size:10px; }
+
+  .quick-actions { min-height:68px; grid-template-columns:repeat(3,1fr); padding:5px; border-radius:22px; }
+  .tool-card { min-width:0; min-height:58px; padding:6px; border-right:1px solid var(--line); border-bottom:0; gap:5px; align-items:center; }
+  .tool-card:last-child { border-right:0; }
+  .tool-card>svg:first-child { width:22px; height:22px; padding:5px; }
+  .tool-card>svg:last-child,.tool-card small,.tool-card em { display:none; }
+  .tool-card strong { font-size:11px; line-height:1.1; }
+
+  .quote-card { min-height:118px; padding:16px; border-radius:24px; display:block; }
+  .quote-orbit { display:none; }
+  .quote-card h3 { font-size:20px; line-height:1.02; margin:9px 0 0; }
+  .quote-card h3 br { display:none; }
+  .quote-card p { display:none; }
+
+  .sound-card { min-height:118px; padding:16px; border-radius:24px; }
+  .sound-wave { height:25px; margin-bottom:7px; }
+  .sound-card h3 { font-size:19px; line-height:1; margin:11px 35px 0 0; }
+  .sound-card p { display:none; }
+  .sound-card .round-play { right:12px; bottom:12px; width:34px; height:34px; }
+
+  .dock {
+    position:fixed;
+    left:12px;
+    right:12px;
+    bottom:max(9px,env(safe-area-inset-bottom));
+    transform:none;
+    width:auto;
+    height:62px;
+    padding:5px;
+    z-index:1000;
+  }
+  .dock button { width:auto; flex:1; height:50px; }
+  .dock-label { font-size:10px; }
+  .dock-primary .dock-icon { width:39px; height:39px; margin-top:-16px; }
+}
+
+@media (max-width:380px) {
+  .home-intro { min-height:70px; }
+  .home-intro h1 { font-size:37px; }
+  .hero-card { min-height:162px; }
+  .hero-card h2 { font-size:32px; margin-top:20px; }
+  .focus-card { min-height:140px; }
+  .quote-card,.sound-card { min-height:108px; }
+}
