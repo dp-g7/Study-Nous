@@ -411,7 +411,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
   .hero-card h2 { margin:20px 0 8px; max-width:none; font-size:35px; line-height:.9; white-space:nowrap; }
   .hero-card .session-meta { display:flex; margin:0; font-size:13px!important; }
   .hero-card .session-meta svg { width:18px; }
-  .hero-card .cta { position:relative; left:auto; bottom:auto; width:156px; height:43px; margin-top:15px; padding:0 18px; border-radius:24px 31px 22px 27px / 22px 25px 20px 18px; display:flex; align-items:center; justify-content:space-between; color:#f5fbff; background-color:#0b243c; background-image:linear-gradient(115deg,rgba(6,26,44,.88),rgba(19,52,72,.86)),url('/paper-texture.png'); background-size:100% 100%,cover; background-position:center; background-blend-mode:normal,screen; font:500 16px var(--display); text-transform:none; letter-spacing:0; box-shadow:0 8px 19px rgba(6,26,44,.14),inset 0 1px rgba(255,255,255,.18); }
+  .hero-card .cta { position:relative; left:auto; bottom:auto; width:156px; height:43px; margin-top:15px; padding:0 18px; border-radius:24px 31px 22px 27px / 22px 25px 20px 18px; display:flex; align-items:center; justify-content:space-between; color:#f5fbff; background-color:#0b243c; background-image:url('/paper-texture.png'); background-size:340px 227px; background-position:48% 58%; background-blend-mode:multiply; font:500 16px var(--display); text-transform:none; letter-spacing:0; box-shadow:0 8px 19px rgba(6,26,44,.14),inset 0 1px rgba(255,255,255,.18); }
   .hero-visual { position:absolute; display:block; width:46%; height:100%; right:-8px; bottom:0; opacity:1; }
   .hero-visual:before,.hero-visual:after { display:none; }
   .hero-card .collage-home-ideas { width:154px; right:-10px; bottom:-20px; opacity:1; transform:rotate(-1deg); filter:drop-shadow(0 9px 14px rgba(24,60,75,.08)); }
@@ -493,10 +493,10 @@ button:disabled { opacity:.42; cursor:not-allowed }
 }
 .hero-card .cta {
   background-color:#0b243c;
-  background-image:linear-gradient(rgba(6,27,45,.78),rgba(6,27,45,.78)),url('/paper-texture.png');
-  background-size:100% 100%,340px 227px;
-  background-position:center,48% 58%;
-  background-blend-mode:normal,multiply;
+  background-image:url('/paper-texture.png');
+  background-size:340px 227px;
+  background-position:48% 58%;
+  background-blend-mode:multiply;
 }
 
 @media (max-width:380px) {
@@ -530,16 +530,16 @@ button:disabled { opacity:.42; cursor:not-allowed }
   border:0;
   border-radius:2px 5px 3px 4px;
   background-color:#e6d4a5;
-  background-image:linear-gradient(rgba(248,235,197,.24),rgba(177,139,64,.12)),url('/paper-texture.png');
-  background-size:100% 100%,230px 154px;
-  background-position:center,43% 56%;
+  background-image:url('/paper-texture.png');
+  background-size:230px 154px;
+  background-position:43% 56%;
   color:#17324c;
   box-shadow:0 2px 4px rgba(49,58,49,.05);
   transform:rotate(-1.2deg);
 }
 .route-view .eyebrow { padding:5px 9px 4px; }
 .route-view .pill { transform:rotate(1deg); }
-.route-view .pill.success { background-color:#cfe3c4; background-image:linear-gradient(rgba(234,247,225,.48),rgba(126,169,111,.12)),url('/paper-texture.png'); }
+.route-view .pill.success { background-color:#cfe3c4; background-image:none; }
 .route-home .hero-card .eyebrow { padding:0; background:none; box-shadow:none; transform:none; }
 .route-home .focus-card .eyebrow { background-image:none; }
 
@@ -559,10 +559,10 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .primary,.timer-toggle,.sound-main,.recall-actions .remember {
   border-radius:24px 31px 22px 27px / 22px 25px 20px 18px;
   background-color:#0b243c;
-  background-image:linear-gradient(rgba(6,27,45,.80),rgba(6,27,45,.80)),url('/paper-texture.png');
-  background-size:100% 100%,340px 227px;
-  background-position:center,48% 58%;
-  background-blend-mode:normal,multiply;
+  background-image:url('/paper-texture.png');
+  background-size:340px 227px;
+  background-position:48% 58%;
+  background-blend-mode:multiply;
 }
 .secondary,.ghost,.back,.sample-link,.text-button { font-family:var(--display); }
 .back { position:relative; font-family:var(--display); font-size:16px; }
@@ -592,8 +592,8 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .concept-map i:nth-of-type(2) { transform:rotate(3deg); }
 .quiz-card>h1:after,.deck-title h1:after,.section-header h1:after,.profile-hero h1:after { content:''; display:block; width:74px; height:9px; margin:8px auto 0; border-top:2px solid #17324c; border-bottom:1px solid #17324c; border-radius:50%; transform:rotate(-5deg); opacity:.72; }
 .section-header h1:after,.profile-hero h1:after { margin-left:8px; }
-.deck-ghost { background-color:#e7d9b7; background-image:linear-gradient(rgba(250,245,229,.72),rgba(218,196,142,.16)),url('/paper-texture.png'); background-size:100% 100%,cover; }
-.card-face { background-color:#f6f1df; background-image:linear-gradient(rgba(255,255,255,.80),rgba(242,247,242,.72)),url('/paper-texture.png'); background-size:100% 100%,cover; }
+.deck-ghost { background-color:#e7d9b7; background-image:url('/paper-texture.png'); background-size:cover; }
+.card-face { background-color:#f6f1df; background-image:url('/paper-texture.png'); background-size:cover; background-blend-mode:screen; }
 .month-grid>button.today { border-radius:47% 53% 43% 57% / 55% 44% 56% 45%; }
 .event { border-radius:5px 8px 4px 7px; transform:rotate(-1deg); }
 .library-card:nth-child(2),.library-card:nth-child(3) { margin-top:34px; }
@@ -773,4 +773,208 @@ button:disabled { opacity:.42; cursor:not-allowed }
   .library-grid { grid-template-columns:1fr 1fr; }
   .library-card { min-width:0; }
   .sound-stage { min-height:292px; }
+}
+
+/* Editorial refinement: fewer repeated UI-font patterns, clearer hierarchy, true supplied paper. */
+.logo { font-family:var(--display); font-weight:600; }
+.route-view h1,.route-view h2,.route-view h3,.route-view p,
+.route-view strong,.route-view small,.route-view button,.route-view span { overflow-wrap:anywhere; }
+.route-view h1,.route-view h2,.route-view h3 { text-wrap:balance; }
+.route-view section,.route-view article,.route-view aside,.route-view div { min-width:0; }
+
+/* Content typography is editorial; Manrope is reserved for tiny functional metadata. */
+.setup-panel>p,.plan-intro>p,.timeline-card p,.workspace .lead,.note-preview>p,
+.note-callout,.chat-feed>div,.break-modal>p,.result-card>p,.deck-title>p,
+.agenda-line strong,.agenda-line small,.revision-card p,.library-card p,
+.reflection p,.sound-stage>p,.sound-list small,.coach-rule {
+  font-family:var(--display);
+  font-size:17px;
+  line-height:1.45;
+  letter-spacing:.005em;
+}
+.choice-grid button,.answers button,.prompt-chips button,.mini-tasks b,
+.recall-actions button,.library-toolbar input,.event strong,.event small,
+.sound-list strong,.primary,.secondary,.timer-toggle,.sound-main,.start-card strong {
+  font-family:var(--display);
+  font-weight:600;
+}
+.primary,.secondary,.timer-toggle,.sound-main,.recall-actions button {
+  font-size:17px;
+  letter-spacing:.01em;
+  text-transform:none;
+}
+.route-view .eyebrow {
+  font-family:var(--body);
+  font-size:11px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.route-view .pill,.step-label,.session-status {
+  font-family:var(--display);
+  font-size:15px;
+  font-weight:600;
+  line-height:1;
+  letter-spacing:.025em;
+  text-transform:none;
+}
+.timeline-card small,.canvas-top,.mini-tasks small,.range-labels,.privacy-note,
+.weekdays,.topic-row small,.start-card small,.volume-control,.session-tools small {
+  font-family:var(--body);
+  letter-spacing:.06em;
+}
+.focus-note,.coach-rule,.privacy-note {
+  font-family:var(--display);
+  font-style:italic;
+}
+
+/* Use the attached crumpled parchment itself—no generated gradient pretending to be paper. */
+.logo-mark>img,.home-date>img,.up-next-head>span>img { display:none; }
+.logo-mark,.home-date,.up-next-head>span,
+.route-view .pill,.route-view .eyebrow,.step-label,.session-status,
+.tool-card:nth-child(2)>svg:first-child {
+  background-color:#d8b96f;
+  background-image:url('/paper-texture.png');
+  background-repeat:no-repeat;
+  background-size:360px 240px;
+  background-position:47% 51%;
+  background-blend-mode:normal;
+  color:#132942;
+  text-shadow:0 1px 0 rgba(255,248,224,.45);
+}
+.logo-mark { position:relative; overflow:hidden; background-size:180px 120px; background-position:36% 58%; }
+.home-date { background-position:39% 46%; }
+.up-next-head>span { background-position:64% 58%; }
+.route-view .pill { background-position:31% 44%; }
+.route-view .eyebrow { background-position:71% 56%; }
+.route-view .pill.success { background-color:#d8b96f; background-image:url('/paper-texture.png'); color:#173529; }
+.route-home .hero-card .eyebrow { background-image:none; background-color:transparent; text-shadow:none; }
+.route-home .focus-card .eyebrow { background-image:none; background-color:rgba(127,200,225,.42); text-shadow:none; }
+.home-date,.up-next-head>span,.route-view .pill,.route-view .eyebrow,.step-label,.session-status {
+  position:relative;
+  isolation:isolate;
+  border:0;
+  box-shadow:0 3px 7px rgba(65,47,19,.10);
+}
+.home-date>b,.up-next-head>span>b { z-index:1; }
+
+/* Dark textured actions use that same supplied sheet beneath ink, never a fabricated noise layer. */
+.hero-card .cta,.primary,.timer-toggle,.sound-main,.recall-actions .remember {
+  background-color:#0b243c;
+  background-image:url('/paper-texture.png');
+  background-repeat:no-repeat;
+  background-size:360px 240px;
+  background-position:48% 52%;
+  background-blend-mode:multiply;
+}
+.deck-ghost {
+  background-color:#d8b96f;
+  background-image:url('/paper-texture.png');
+  background-size:cover;
+  background-position:center;
+}
+.card-face {
+  background-color:#f8f3e4;
+  background-image:url('/paper-texture.png');
+  background-size:cover;
+  background-position:center;
+  background-blend-mode:screen;
+  box-shadow:inset 0 0 0 999px rgba(255,255,255,.48),var(--shadow);
+}
+.card-face>* { position:relative; z-index:2; }
+
+/* Individual screen signatures: related, but never one repeated geometric template. */
+.route-setup .setup-panel { border-radius:0; box-shadow:none; }
+.route-setup .upload-zone { border-radius:31px 19px 28px 22px / 20px 31px 23px 29px; transform:rotate(-.18deg); }
+.route-setup .choice-grid button:nth-child(1) { border-radius:23px 31px 18px 26px; }
+.route-setup .choice-grid button:nth-child(2) { border-radius:29px 18px 27px 21px; }
+.route-setup .choice-grid button:nth-child(3) { border-radius:18px 27px 23px 32px; }
+.route-setup .choice-grid button:nth-child(4) { border-radius:31px 24px 18px 26px; }
+.route-plan .timeline-row:nth-child(1) .timeline-card { border-radius:18px 30px 22px 26px; }
+.route-plan .timeline-row:nth-child(2) .timeline-card { border-radius:29px 19px 27px 22px; }
+.route-plan .timeline-row:nth-child(3) .timeline-card { border-radius:22px 28px 18px 31px; }
+.route-plan .timeline-row:nth-child(4) .timeline-card { border-radius:30px 23px 29px 18px; }
+.route-session .session-rail { border-radius:31px 20px 27px 22px; }
+.route-session .material-canvas { border-radius:20px 31px 24px 28px; }
+.route-session .mini-tasks button:nth-child(odd) { border-radius:19px 27px 20px 24px; }
+.route-session .mini-tasks button:nth-child(even) { border-radius:27px 18px 25px 20px; }
+.route-quiz .answers button:nth-child(1) { border-radius:28px 19px 24px 21px; }
+.route-quiz .answers button:nth-child(2) { border-radius:18px 29px 21px 26px; }
+.route-quiz .answers button:nth-child(3) { border-radius:22px 25px 30px 18px; }
+.route-quiz .answers button:nth-child(4) { border-radius:30px 22px 18px 27px; }
+.route-calendar .calendar-card { border-radius:31px 24px 28px 20px; }
+.route-calendar .agenda { border-radius:22px 31px 19px 27px; }
+.route-library .library-card:nth-child(1) { border-radius:31px 20px 27px 23px; }
+.route-library .library-card:nth-child(2) { border-radius:19px 28px 23px 31px; }
+.route-library .library-card:nth-child(3) { border-radius:27px 22px 31px 18px; }
+.route-library .library-card:nth-child(4) { border-radius:23px 31px 19px 28px; }
+.route-progress .stat-large { border-radius:31px 23px 28px 19px; }
+.route-progress .understanding { border-radius:21px 30px 18px 27px; }
+.route-progress .reflection { border-radius:29px 19px 26px 22px; }
+.route-sounds .sound-stage { border-radius:32px 21px 28px 24px; }
+.route-sounds .sound-list { border-radius:20px 31px 23px 27px; }
+
+/* Decorative marks live outside copy; all text remains on an unobstructed foreground plane. */
+.upload-zone:after,.note-preview:after { display:none; }
+.page-doodle { z-index:-2; opacity:.16; }
+.plan-layout:after,.quiz-shell:after,.calendar-layout:after,.progress-grid:after,.sound-layout:after { z-index:-2; opacity:.12; }
+.timeline-card>*,.material-canvas>*,.break-modal>*,.result-card>*,.calendar-card>*,
+.agenda>*,.library-card>*,.stat-large>*,.understanding>*,.reflection>*,
+.sound-stage>*,.sound-list>* { position:relative; z-index:2; }
+.route-view button,.route-view label,.route-view .pill,.route-view .eyebrow { line-height:1.2; }
+.route-view button { white-space:normal; }
+
+/* Home uses three distinct secondary voices: parchment, blue tape, and green marker. */
+.route-view .eyebrow {
+  background-color:rgba(137,205,225,.38);
+  background-image:none;
+  color:#214b69;
+  text-shadow:none;
+  box-shadow:none;
+  transform:rotate(-1deg);
+}
+.route-view .pill.success {
+  background-color:rgba(199,225,190,.78);
+  background-image:none;
+  color:#234a38;
+  text-shadow:none;
+  box-shadow:none;
+}
+.step-label {
+  background:transparent;
+  color:#31546b;
+  box-shadow:none;
+  text-shadow:none;
+  font-style:italic;
+  transform:rotate(-3deg);
+}
+.session-status {
+  background-color:rgba(199,225,190,.72);
+  background-image:none;
+  box-shadow:none;
+  text-shadow:none;
+}
+.route-view button,.route-view span,.route-view strong,.route-view small {
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.library-card h3,.timeline-card h3,.sound-list strong { overflow-wrap:break-word; }
+
+@media (max-width:780px) {
+  .setup-panel>p,.plan-intro>p,.timeline-card p,.workspace .lead,.note-preview>p,
+  .note-callout,.chat-feed>div,.break-modal>p,.result-card>p,.deck-title>p,
+  .agenda-line strong,.agenda-line small,.revision-card p,.library-card p,
+  .reflection p,.sound-stage>p,.sound-list small,.coach-rule { font-size:14px; line-height:1.38; }
+  .route-view .pill { font-size:13px; }
+  .route-view .eyebrow { font-size:9px; letter-spacing:.16em; }
+  .primary,.secondary,.timer-toggle,.sound-main,.recall-actions button { font-size:15px; }
+  .choice-grid button,.answers button { font-size:15px; line-height:1.12; }
+  .timeline-card p { font-size:12px; }
+  .note-preview>p { font-size:14px; }
+  .mini-tasks b { font-size:13px; }
+  .agenda-line small,.library-card p,.sound-list small { font-size:12px; }
+  .event small,.event strong { display:none; }
+  .library-card h3 { font-size:19px; line-height:1; }
+  .sound-list strong { font-size:18px; }
 }
