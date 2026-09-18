@@ -118,21 +118,26 @@ function HomeScreen({ go }: { go: (r: Route) => void }) {
     || 'Dionysis';
 
   return <Page>
-    <CollageLayer variant="home" />
-    <section className="home-intro"><div><Pill tone="soft"><Sparkles size={14}/> Thursday, 17 September</Pill><h1>Hey, <em>{userName}</em></h1></div><Orb /></section>
+    <section className="home-intro">
+      <div className="home-greeting">
+        <span className="home-date">Thursday, 17 September</span>
+        <h1>Hey,<br/><em>{userName}.</em></h1>
+        <p>Let’s make today count.</p>
+      </div>
+      <img className="home-mountain" src="/collage-web/mountain-progress.webp" alt="" aria-hidden="true"/>
+    </section>
     <section className="home-grid">
       <motion.button className="hero-card span-7" whileHover={{ y: -4 }} onClick={() => go('setup')}>
-        <div className="hero-copy"><span className="eyebrow"><WandSparkles size={15}/> Next best action</span><h2>Start a focused<br/>study session</h2><p>Upload what you’re learning. StudyNous shapes the rest.</p><span className="cta">Build my session <ArrowRight size={18}/></span></div>
-        <div className="hero-visual"><Orb compact/><img className="collage-piece collage-home-pen" src="/collage-web/02_goal-ideas-pen.webp" alt="" aria-hidden="true"/><div className="orbit-label label-one">50 min</div><div className="orbit-label label-two">Guided</div><div className="orbit-label label-three">Your notes</div></div>
+        <div className="hero-copy"><span className="eyebrow"><Sparkles size={15}/> Your next step</span><h2>Biology review</h2><p className="session-meta"><Clock3/> 18:30 <i/> ~ 50 min</p><span className="cta">Start session <ArrowRight size={18}/></span></div>
+        <div className="hero-visual"><img className="collage-piece collage-home-ideas" src="/collage-web/good-ideas.webp" alt="" aria-hidden="true"/></div>
       </motion.button>
-      <div className="glass-card span-5 focus-card"><img className="collage-piece collage-home-progress" src="/collage-web/03_progress-graph-note.webp" alt="" aria-hidden="true"/><div className="card-head"><div><span className="eyebrow">Today</span><h3>Your focus rhythm</h3></div><Pill tone="success"><Flame size={14}/> 6 day streak</Pill></div><div className="rhythm-bars">{[42,68,55,81,76,92,64].map((h,i)=><div key={i} className={i===5?'today':''}><motion.span initial={{height:0}} animate={{height:`${h}%`}} transition={{delay:.1+i*.05,duration:.7,ease:[.16,1,.3,1]}}/><small>{['F','S','S','M','T','W','T'][i]}</small></div>)}</div><div className="focus-total"><strong>3h 42m</strong><span>deep focus this week</span></div></div>
-      <div className="quick-actions span-8">
+      <div className="glass-card span-5 focus-card"><div className="focus-content"><div className="card-head"><div><span className="eyebrow">Today</span><h3>Focus rhythm</h3></div><Pill tone="success"><Flame size={14}/> 6 day streak</Pill></div><div className="focus-main"><div><div className="rhythm-bars">{[42,68,55,81,76,92,64].map((h,i)=><div key={i} className={i===5?'today':''}><motion.span initial={{height:0}} animate={{height:`${h}%`}} transition={{delay:.1+i*.05,duration:.7,ease:[.16,1,.3,1]}}/><small>{['F','S','S','M','T','W','T'][i]}</small></div>)}</div><div className="focus-total"><strong>3h 42m</strong><span>focused this week</span></div></div><p className="focus-note">Disciplined<br/>today, freer<br/>tomorrow.</p></div></div></div>
+      <div className="up-next-head span-12"><span>Up next</span><button onClick={() => go('calendar')}>View all <ArrowRight/></button></div>
+      <div className="quick-actions span-12">
         <button className="tool-card" onClick={() => go('calendar')}><CalendarDays/><span><small>Up next</small><strong>Biology review</strong><em>Today · 18:30</em></span><ChevronRight/></button>
         <button className="tool-card" onClick={() => go('cards')}><RotateCcw/><span><small>Keep fresh</small><strong>12 flashcards</strong><em>4 need attention</em></span><ChevronRight/></button>
-        <button className="tool-card" onClick={() => go('quiz')}><Target/><span><small>Quick check</small><strong>5-minute quiz</strong><em>Cell systems</em></span><ChevronRight/></button>
+        <button className="tool-card optional-tool" onClick={() => go('quiz')}><Target/><span><small>Quick check</small><strong>5-minute quiz</strong><em>Cell systems</em></span><ChevronRight/></button>
       </div>
-      <div className="glass-card span-8 quote-card"><div className="quote-orbit"><span/><span/><span/></div><div><span className="eyebrow">StudyNous principle</span><h3>We won’t think instead of you.<br/><em>We’ll help you think better.</em></h3><p>Hints before answers. Recall before rereading. Understanding before completion.</p></div></div>
-      <button className="sound-card span-4" onClick={() => go('sounds')}><div className="sound-wave">{Array.from({length:18},(_,i)=><i key={i} style={{height:`${18+((i*17)%35)}%`}}/>)}</div><span className="eyebrow"><Headphones size={15}/> Focus sound</span><h3>Soft blue noise</h3><p>Resume your last soundscape</p><span className="round-play"><Play size={18} fill="currentColor"/></span></button>
     </section>
   </Page>;
 }
