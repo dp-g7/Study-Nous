@@ -93,7 +93,7 @@ function CollageLayer({ variant }: { variant: CollageVariant }) {
 
 function Page({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
-  return <motion.main variants={reduce ? undefined : pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: .48, ease: [0.16, 1, 0.3, 1] }} className="page">{children}</motion.main>;
+  return <motion.main variants={reduce ? undefined : pageVariants} initial="enter" animate="center" exit="exit" transition={{ duration: .48, ease: [0.16, 1, 0.3, 1] }} className="page"><span className="page-doodle" aria-hidden="true"/>{children}</motion.main>;
 }
 
 function Dock({ route, go }: { route: Route; go: (r: Route) => void }) {
@@ -198,5 +198,5 @@ export default function App() {
   const [route,setRoute]=useState<Route>('home'); const [materials,setMaterials]=useState<Material[]>([]); const [tasks,setTasks]=useState(initialTasks);
   const go=(r:Route)=>{setRoute(r);window.scrollTo({top:0,behavior:'smooth'})};
   const screen=useMemo(()=>{switch(route){case'home':return <HomeScreen go={go}/>;case'setup':return <SetupScreen go={go} setMaterials={setMaterials}/>;case'plan':return <PlanScreen go={go} tasks={tasks}/>;case'session':return <SessionScreen go={go} tasks={tasks} setTasks={setTasks}/>;case'quiz':return <QuizScreen go={go}/>;case'cards':return <CardsScreen go={go}/>;case'calendar':return <CalendarScreen go={go}/>;case'library':return <LibraryScreen go={go}/>;case'progress':return <ProgressScreen go={go}/>;case'sounds':return <SoundScreen go={go}/>}},[route,tasks,materials]);
-  return <div className="app"><div className="ambient ambient-a"/><div className="ambient ambient-b"/><Topbar go={go}/><AnimatePresence mode="wait">{<div key={route}>{screen}</div>}</AnimatePresence><Dock route={route} go={go}/></div>;
+  return <div className={`app route-${route}`}><div className="ambient ambient-a"/><div className="ambient ambient-b"/><Topbar go={go}/><AnimatePresence mode="wait">{<div className="route-view" key={route}>{screen}</div>}</AnimatePresence><Dock route={route} go={go}/></div>;
 }
