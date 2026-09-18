@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import paperTexture from './assets/paper-texture.png';
 import {
   ArrowLeft, ArrowRight, BookOpen, Brain, CalendarDays, Check, CheckCircle2,
   ChevronLeft, ChevronRight, CirclePause, Clock3, Cloud, FileText, Flame,
@@ -62,7 +63,7 @@ function Orb({ compact = false }: { compact?: boolean }) {
   </div>;
 }
 
-function Logo() { return <button className="logo" onClick={() => location.reload()} aria-label="StudyNous home"><span className="logo-mark"><img src="/paper-texture.png" alt="" aria-hidden="true"/><Brain size={19}/></span><span>StudyNous</span></button>; }
+function Logo() { return <button className="logo" onClick={() => location.reload()} aria-label="StudyNous home"><span className="logo-mark"><img src={paperTexture} alt="" aria-hidden="true"/><Brain size={19}/></span><span>StudyNous</span></button>; }
 
 function IconButton({ label, children, onClick, active = false }: { label: string; children: React.ReactNode; onClick?: () => void; active?: boolean }) {
   return <motion.button whileTap={{ scale: .92 }} className={`icon-button ${active ? 'is-active' : ''}`} aria-label={label} title={label} onClick={onClick}>{children}</motion.button>;
@@ -120,7 +121,7 @@ function HomeScreen({ go }: { go: (r: Route) => void }) {
   return <Page>
     <section className="home-intro">
       <div className="home-greeting">
-        <span className="home-date"><img src="/paper-texture.png" alt="" aria-hidden="true"/><b>Thursday, 17 September</b></span>
+        <span className="home-date"><img src={paperTexture} alt="" aria-hidden="true"/><b>Thursday, 17 September</b></span>
         <h1>Hey,<br/><em>{userName}.</em></h1>
         <p>Let’s make today count.</p>
       </div>
@@ -132,7 +133,7 @@ function HomeScreen({ go }: { go: (r: Route) => void }) {
         <div className="hero-visual"><img className="collage-piece collage-home-ideas" src="/collage-web/good-ideas.webp" alt="" aria-hidden="true"/></div>
       </motion.button>
       <div className="glass-card span-5 focus-card"><div className="focus-content"><div className="card-head"><div><span className="eyebrow">Today</span><h3>Focus rhythm</h3></div><Pill tone="success"><Flame size={14}/> 6 day streak</Pill></div><div className="focus-main"><div><div className="rhythm-bars">{[42,68,55,81,76,92,64].map((h,i)=><div key={i} className={i===5?'today':''}><motion.span initial={{height:0}} animate={{height:`${h}%`}} transition={{delay:.1+i*.05,duration:.7,ease:[.16,1,.3,1]}}/><small>{['F','S','S','M','T','W','T'][i]}</small></div>)}</div><div className="focus-total"><strong>3h 42m</strong><span>focused this week</span></div></div><p className="focus-note">Disciplined<br/>today, freer<br/>tomorrow.</p></div></div></div>
-      <div className="up-next-head span-12"><span><img src="/paper-texture.png" alt="" aria-hidden="true"/><b>Up next</b></span><button onClick={() => go('calendar')}>View all <ArrowRight/></button></div>
+      <div className="up-next-head span-12"><span><img src={paperTexture} alt="" aria-hidden="true"/><b>Up next</b></span><button onClick={() => go('calendar')}>View all <ArrowRight/></button></div>
       <div className="quick-actions span-12">
         <button className="tool-card" onClick={() => go('calendar')}><CalendarDays/><span><small>Up next</small><strong>Biology review</strong><em>Today · 18:30</em></span><ChevronRight/></button>
         <button className="tool-card" onClick={() => go('cards')}><RotateCcw/><span><small>Keep fresh</small><strong>12 flashcards</strong><em>4 need attention</em></span><ChevronRight/></button>

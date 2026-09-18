@@ -411,7 +411,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
   .hero-card h2 { margin:20px 0 8px; max-width:none; font-size:35px; line-height:.9; white-space:nowrap; }
   .hero-card .session-meta { display:flex; margin:0; font-size:13px!important; }
   .hero-card .session-meta svg { width:18px; }
-  .hero-card .cta { position:relative; left:auto; bottom:auto; width:156px; height:43px; margin-top:15px; padding:0 18px; border-radius:24px 31px 22px 27px / 22px 25px 20px 18px; display:flex; align-items:center; justify-content:space-between; color:#f5fbff; background-color:#0b243c; background-image:url('/paper-texture.png'); background-size:340px 227px; background-position:48% 58%; background-blend-mode:multiply; font:500 16px var(--display); text-transform:none; letter-spacing:0; box-shadow:0 8px 19px rgba(6,26,44,.14),inset 0 1px rgba(255,255,255,.18); }
+  .hero-card .cta { position:relative; left:auto; bottom:auto; width:156px; height:43px; margin-top:15px; padding:0 18px; border-radius:24px 31px 22px 27px / 22px 25px 20px 18px; display:flex; align-items:center; justify-content:space-between; color:#f5fbff; background-color:#0b243c; background-image:url('./assets/paper-texture.png'); background-size:340px 227px; background-position:48% 58%; background-blend-mode:multiply; font:500 16px var(--display); text-transform:none; letter-spacing:0; box-shadow:0 8px 19px rgba(6,26,44,.14),inset 0 1px rgba(255,255,255,.18); }
   .hero-visual { position:absolute; display:block; width:46%; height:100%; right:-8px; bottom:0; opacity:1; }
   .hero-visual:before,.hero-visual:after { display:none; }
   .hero-card .collage-home-ideas { width:154px; right:-10px; bottom:-20px; opacity:1; transform:rotate(-1deg); filter:drop-shadow(0 9px 14px rgba(24,60,75,.08)); }
@@ -487,13 +487,13 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .home-date:before { display:none; }
 .tool-card:nth-child(2)>svg:first-child {
   background-color:#e9d7a6;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-size:220px 147px;
   background-position:42% 62%;
 }
 .hero-card .cta {
   background-color:#0b243c;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-size:340px 227px;
   background-position:48% 58%;
   background-blend-mode:multiply;
@@ -530,7 +530,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
   border:0;
   border-radius:2px 5px 3px 4px;
   background-color:#e6d4a5;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-size:230px 154px;
   background-position:43% 56%;
   color:#17324c;
@@ -559,7 +559,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .primary,.timer-toggle,.sound-main,.recall-actions .remember {
   border-radius:24px 31px 22px 27px / 22px 25px 20px 18px;
   background-color:#0b243c;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-size:340px 227px;
   background-position:48% 58%;
   background-blend-mode:multiply;
@@ -592,8 +592,8 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .concept-map i:nth-of-type(2) { transform:rotate(3deg); }
 .quiz-card>h1:after,.deck-title h1:after,.section-header h1:after,.profile-hero h1:after { content:''; display:block; width:74px; height:9px; margin:8px auto 0; border-top:2px solid #17324c; border-bottom:1px solid #17324c; border-radius:50%; transform:rotate(-5deg); opacity:.72; }
 .section-header h1:after,.profile-hero h1:after { margin-left:8px; }
-.deck-ghost { background-color:#e7d9b7; background-image:url('/paper-texture.png'); background-size:cover; }
-.card-face { background-color:#f6f1df; background-image:url('/paper-texture.png'); background-size:cover; background-blend-mode:screen; }
+.deck-ghost { background-color:#e7d9b7; background-image:url('./assets/paper-texture.png'); background-size:cover; }
+.card-face { background-color:#f6f1df; background-image:url('./assets/paper-texture.png'); background-size:cover; background-blend-mode:screen; }
 .month-grid>button.today { border-radius:47% 53% 43% 57% / 55% 44% 56% 45%; }
 .event { border-radius:5px 8px 4px 7px; transform:rotate(-1deg); }
 .library-card:nth-child(2),.library-card:nth-child(3) { margin-top:34px; }
@@ -835,7 +835,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .route-view .pill,.route-view .eyebrow,.step-label,.session-status,
 .tool-card:nth-child(2)>svg:first-child {
   background-color:#d8b96f;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-repeat:no-repeat;
   background-size:360px 240px;
   background-position:47% 51%;
@@ -848,7 +848,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .up-next-head>span { background-position:64% 58%; }
 .route-view .pill { background-position:31% 44%; }
 .route-view .eyebrow { background-position:71% 56%; }
-.route-view .pill.success { background-color:#d8b96f; background-image:url('/paper-texture.png'); color:#173529; }
+.route-view .pill.success { background-color:#d8b96f; background-image:url('./assets/paper-texture.png'); color:#173529; }
 .route-home .hero-card .eyebrow { background-image:none; background-color:transparent; text-shadow:none; }
 .route-home .focus-card .eyebrow { background-image:none; background-color:rgba(127,200,225,.42); text-shadow:none; }
 .home-date,.up-next-head>span,.route-view .pill,.route-view .eyebrow,.step-label,.session-status {
@@ -862,7 +862,7 @@ button:disabled { opacity:.42; cursor:not-allowed }
 /* Dark textured actions use that same supplied sheet beneath ink, never a fabricated noise layer. */
 .hero-card .cta,.primary,.timer-toggle,.sound-main,.recall-actions .remember {
   background-color:#0b243c;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-repeat:no-repeat;
   background-size:360px 240px;
   background-position:48% 52%;
@@ -870,13 +870,13 @@ button:disabled { opacity:.42; cursor:not-allowed }
 }
 .deck-ghost {
   background-color:#d8b96f;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-size:cover;
   background-position:center;
 }
 .card-face {
   background-color:#f8f3e4;
-  background-image:url('/paper-texture.png');
+  background-image:url('./assets/paper-texture.png');
   background-size:cover;
   background-position:center;
   background-blend-mode:screen;
