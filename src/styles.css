@@ -978,3 +978,45 @@ button:disabled { opacity:.42; cursor:not-allowed }
   .library-card h3 { font-size:19px; line-height:1; }
   .sound-list strong { font-size:18px; }
 }
+
+/* Definitive parchment rendering: real image nodes, never CSS label backgrounds. */
+.logo-mark,.home-date,.up-next-head>span,
+.route-view .pill:not(.success) {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+.logo-mark>img,.home-date>img,.up-next-head>span>img,
+.paper-texture-layer {
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  object-fit:cover!important;
+  object-position:48% 52%!important;
+  opacity:1!important;
+  filter:none!important;
+  transform:none!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+.logo-mark>img { border-radius:inherit; object-position:36% 58%!important; }
+.home-date>img { object-position:39% 46%!important; clip-path:polygon(1% 10%,99% 0,97% 91%,3% 100%); }
+.up-next-head>span>img { object-position:64% 58%!important; clip-path:polygon(2% 7%,100% 0,97% 92%,0 100%); }
+.route-view .pill:not(.success)>.paper-texture-layer { clip-path:polygon(1% 8%,99% 0,97% 91%,3% 100%); }
+.pill-content {
+  position:relative;
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0;
+}
+.pill-content>svg { flex:0 0 auto; }
+.pill:after { z-index:3; }
+.home-date>b,.up-next-head>span>b,.logo-mark>svg { position:relative; z-index:2; }

@@ -69,7 +69,12 @@ function IconButton({ label, children, onClick, active = false }: { label: strin
   return <motion.button whileTap={{ scale: .92 }} className={`icon-button ${active ? 'is-active' : ''}`} aria-label={label} title={label} onClick={onClick}>{children}</motion.button>;
 }
 
-function Pill({ children, tone = '' }: { children: React.ReactNode; tone?: string }) { return <span className={`pill ${tone}`}>{children}</span>; }
+function Pill({ children, tone = '' }: { children: React.ReactNode; tone?: string }) {
+  return <span className={`pill ${tone}`}>
+    {tone !== 'success' && <img className="paper-texture-layer" src={paperTexture} alt="" aria-hidden="true"/>}
+    <span className="pill-content">{children}</span>
+  </span>;
+}
 
 type CollageVariant = 'home' | 'upload';
 
