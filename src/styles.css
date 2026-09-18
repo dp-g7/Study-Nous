@@ -464,11 +464,20 @@ button:disabled { opacity:.42; cursor:not-allowed }
 .home-date:before,
 .up-next-head>span,
 .tool-card:nth-child(2)>svg:first-child {
-  background-color:#dfc98f;
-  background-image:linear-gradient(rgba(245,226,177,.42),rgba(190,152,77,.18)),url('/paper-texture.png');
-  background-size:100% 100%,cover;
-  background-position:center;
-  background-blend-mode:soft-light,multiply;
+  background-color:transparent;
+  background-image:url('/paper-texture.png');
+  background-size:220px 147px;
+  background-position:42% 62%;
+  background-blend-mode:normal;
+}
+.home-date { isolation:isolate; }
+.home-date:before { opacity:.72; background-size:220px 147px; background-position:58% 42%; }
+.hero-card .cta {
+  background-color:#0b243c;
+  background-image:url('/paper-texture.png');
+  background-size:340px 227px;
+  background-position:48% 58%;
+  background-blend-mode:multiply;
 }
 
 @media (max-width:380px) {
