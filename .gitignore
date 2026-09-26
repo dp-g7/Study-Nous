@@ -2,3 +2,8 @@ node_modules/
 *.tsbuildinfo
 .DS_Store
 npm-debug.log*
+.neon
+.env
+.env.*
+.env.local
+!.env.example

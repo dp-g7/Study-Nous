@@ -5,22 +5,35 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && tsc -p tsconfig.api.json && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1140.0",
+    "@aws-sdk/s3-request-presigner": "^3.1140.0",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/manrope": "^5.3.0",
+    "@google/genai": "^2.24.0",
     "@gsap/react": "latest",
+    "@neon/config": "^1.7.3",
+    "@neon/env": "^1.4.4",
+    "@neon/functions": "^0.11.0",
     "date-fns": "latest",
     "framer-motion": "latest",
     "gsap": "latest",
+    "hono": "^4.13.9",
     "lucide-react": "latest",
+    "mammoth": "^1.12.3",
+    "pg": "^8.23.0",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@types/node": "^26.6.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
