@@ -22,3 +22,13 @@ export function formatCalendarDate(date: Date): string {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(date);
 }
+
+export function latestActiveGoalId(goals: Array<{ id: string; status: string; createdAt: string }>): string | null {
+  return goals.filter((goal) => goal.status === 'active')
+    .slice()
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]?.id ?? null;
+}
+
+export function explicitCalendarEventsOnly<T extends { isManualCalendarEvent?: boolean }>(sessions: T[]): T[] {
+  return sessions.filter((session) => session.isManualCalendarEvent === true);
+}

@@ -1,0 +1,353 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/focus-timer-modals.tsx");const useEffect = __vite__cjsImport0_react["useEffect"]; const useRef = __vite__cjsImport0_react["useRef"]; const useState = __vite__cjsImport0_react["useState"];const _jsxDEV = __vite__cjsImport3_react_jsxDevRuntime["jsxDEV"];import __vite__cjsImport0_react from "/node_modules/.vite/deps/react.js?v=d21e354d";
+import { motion } from "/node_modules/.vite/deps/framer-motion.js?v=d21e354d";
+import { Check, Clock3, Play } from "/node_modules/.vite/deps/lucide-react.js?v=d21e354d";
+var _jsxFileName = "C:/Users/diony/.codex/.chatgpt-projects/Study-Nous/src/focus-timer-modals.tsx";
+import __vite__cjsImport3_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=d21e354d";
+var _s = $RefreshSig$();
+export function ReadyToFocusModal({ title, subject, defaultMinutes, error, onStart, onNotNow }) {
+	_s();
+	const [minutes, setMinutes] = useState(defaultMinutes);
+	const [starting, setStarting] = useState(false);
+	const startRef = useRef(null);
+	useEffect(() => {
+		setMinutes(defaultMinutes);
+		startRef.current?.focus();
+	}, [defaultMinutes]);
+	const canStart = Number.isInteger(minutes) && minutes >= 1 && minutes <= 480 && !starting;
+	return /* @__PURE__ */ _jsxDEV(motion.div, {
+		className: "modal-backdrop focus-flow-backdrop",
+		initial: { opacity: 0 },
+		animate: { opacity: 1 },
+		exit: { opacity: 0 },
+		children: /* @__PURE__ */ _jsxDEV(motion.section, {
+			className: "focus-flow-modal",
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-labelledby": "focus-ready-title",
+			initial: {
+				opacity: 0,
+				y: 12,
+				scale: .97
+			},
+			animate: {
+				opacity: 1,
+				y: 0,
+				scale: 1
+			},
+			exit: {
+				opacity: 0,
+				y: 8,
+				scale: .98
+			},
+			transition: { duration: .2 },
+			onKeyDown: (event) => {
+				if (event.key === "Escape" && !starting) {
+					event.preventDefault();
+					onNotNow();
+				}
+				if (event.key === "Tab") {
+					const focusable = event.currentTarget.querySelectorAll("button:not([disabled]),input:not([disabled])");
+					const first = focusable[0];
+					const last = focusable[focusable.length - 1];
+					if (event.shiftKey && document.activeElement === first) {
+						event.preventDefault();
+						last?.focus();
+					} else if (!event.shiftKey && document.activeElement === last) {
+						event.preventDefault();
+						first?.focus();
+					}
+				}
+			},
+			children: [
+				/* @__PURE__ */ _jsxDEV("span", {
+					className: "focus-flow-kicker",
+					children: [/* @__PURE__ */ _jsxDEV(Clock3, { "aria-hidden": "true" }, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 36,
+						columnNumber: 43
+					}, this), " Your session is ready"]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 36,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ _jsxDEV("h2", {
+					id: "focus-ready-title",
+					children: "Ready to focus?"
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 37,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ _jsxDEV("p", { children: "Your study session is ready. Start a timer now?" }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 38,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ _jsxDEV("div", {
+					className: "focus-flow-context",
+					children: [
+						/* @__PURE__ */ _jsxDEV("strong", { children: subject }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 39,
+							columnNumber: 43
+						}, this),
+						/* @__PURE__ */ _jsxDEV("span", {
+							"aria-hidden": "true",
+							children: "·"
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 39,
+							columnNumber: 69
+						}, this),
+						/* @__PURE__ */ _jsxDEV("span", { children: title }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 39,
+							columnNumber: 102
+						}, this)
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 39,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ _jsxDEV("label", {
+					className: "focus-flow-duration",
+					children: ["Timer length ", /* @__PURE__ */ _jsxDEV("span", { children: [/* @__PURE__ */ _jsxDEV("input", {
+						"aria-label": "Timer length in minutes",
+						type: "number",
+						min: "1",
+						max: "480",
+						step: "1",
+						value: minutes || "",
+						onChange: (event) => setMinutes(Number(event.target.value))
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 40,
+						columnNumber: 65
+					}, this), " min"] }, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 40,
+						columnNumber: 59
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 40,
+					columnNumber: 7
+				}, this),
+				error && /* @__PURE__ */ _jsxDEV("p", {
+					className: "focus-flow-error",
+					role: "alert",
+					children: error
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 41,
+					columnNumber: 17
+				}, this),
+				/* @__PURE__ */ _jsxDEV("div", {
+					className: "focus-flow-actions",
+					children: [/* @__PURE__ */ _jsxDEV("button", {
+						type: "button",
+						className: "secondary focus-flow-dismiss",
+						disabled: starting,
+						onClick: onNotNow,
+						children: "Not now"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 43,
+						columnNumber: 9
+					}, this), /* @__PURE__ */ _jsxDEV("button", {
+						ref: startRef,
+						type: "button",
+						className: "primary action-primary focus-flow-start",
+						disabled: !canStart,
+						onClick: async () => {
+							setStarting(true);
+							try {
+								if (await onStart(minutes)) onNotNow();
+							} finally {
+								setStarting(false);
+							}
+						},
+						children: [
+							starting ? "Starting..." : "Start Timer",
+							" ",
+							/* @__PURE__ */ _jsxDEV(Play, { fill: "currentColor" }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 44,
+								columnNumber: 287
+							}, this)
+						]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 44,
+						columnNumber: 9
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 42,
+					columnNumber: 7
+				}, this)
+			]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 27,
+			columnNumber: 5
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 26,
+		columnNumber: 10
+	}, this);
+}
+_s(ReadyToFocusModal, "L55vE6CGEdQI1LZQleSnMehpFZg=");
+_c = ReadyToFocusModal;
+export function FocusCompletionModal({ minutes, error, saving, onFinishSession, onKeepStudying }) {
+	const durationCopy = minutes < 1 ? "less than a minute" : `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+	return /* @__PURE__ */ _jsxDEV(motion.div, {
+		className: "modal-backdrop focus-flow-backdrop",
+		initial: { opacity: 0 },
+		animate: { opacity: 1 },
+		exit: { opacity: 0 },
+		children: /* @__PURE__ */ _jsxDEV(motion.section, {
+			className: "focus-flow-modal focus-flow-complete",
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-labelledby": "focus-complete-title",
+			initial: {
+				opacity: 0,
+				y: 12,
+				scale: .97
+			},
+			animate: {
+				opacity: 1,
+				y: 0,
+				scale: 1
+			},
+			exit: {
+				opacity: 0,
+				y: 8,
+				scale: .98
+			},
+			transition: { duration: .2 },
+			onKeyDown: (event) => {
+				if (event.key === "Escape" && !saving) {
+					event.preventDefault();
+					onKeepStudying();
+				}
+			},
+			children: [
+				/* @__PURE__ */ _jsxDEV("span", {
+					className: "focus-flow-kicker",
+					children: [/* @__PURE__ */ _jsxDEV(Check, { "aria-hidden": "true" }, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 63,
+						columnNumber: 43
+					}, this), " Focus block complete"]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 63,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ _jsxDEV("h2", {
+					id: "focus-complete-title",
+					children: "Session complete."
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 64,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ _jsxDEV("p", { children: [
+					"Nice work — ",
+					durationCopy,
+					" focused."
+				] }, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 65,
+					columnNumber: 7
+				}, this),
+				error && /* @__PURE__ */ _jsxDEV("p", {
+					className: "focus-flow-error",
+					role: "alert",
+					children: error
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 66,
+					columnNumber: 17
+				}, this),
+				/* @__PURE__ */ _jsxDEV("div", {
+					className: "focus-flow-actions",
+					children: [/* @__PURE__ */ _jsxDEV("button", {
+						type: "button",
+						className: "secondary focus-flow-dismiss",
+						disabled: saving,
+						onClick: onKeepStudying,
+						children: "Keep Studying"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 68,
+						columnNumber: 9
+					}, this), /* @__PURE__ */ _jsxDEV("button", {
+						type: "button",
+						className: "primary action-primary focus-flow-start",
+						disabled: saving,
+						onClick: onFinishSession,
+						children: [
+							saving ? "Saving…" : "Finish Session",
+							" ",
+							/* @__PURE__ */ _jsxDEV(Check, {}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 69,
+								columnNumber: 167
+							}, this)
+						]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 69,
+						columnNumber: 9
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 67,
+					columnNumber: 7
+				}, this)
+			]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 62,
+			columnNumber: 5
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 61,
+		columnNumber: 10
+	}, this);
+}
+_c2 = FocusCompletionModal;
+var _c, _c2;
+$RefreshReg$(_c, "ReadyToFocusModal");
+$RefreshReg$(_c2, "FocusCompletionModal");
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
+import * as __vite_react_currentExports from "/src/focus-timer-modals.tsx";
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+
+  const currentExports = __vite_react_currentExports;
+  queueMicrotask(() => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/Users/diony/.codex/.chatgpt-projects/Study-Nous/src/focus-timer-modals.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/Users/diony/.codex/.chatgpt-projects/Study-Nous/src/focus-timer-modals.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+function $RefreshReg$(type, id) { return RefreshRuntime.register(type, "C:/Users/diony/.codex/.chatgpt-projects/Study-Nous/src/focus-timer-modals.tsx" + ' ' + id); }
+function $RefreshSig$() { return RefreshRuntime.createSignatureFunctionForTransform(); }
+
+//# sourceMappingURL=data:application/json;base64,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O0tBQUksSUFBRztlQUF1QjtJQUFxQjs7Ozs7SUFDbkQsd0JBQUMsS0FBRDtLQUFHO0tBQWE7S0FBYTtJQUFZOzs7OztJQUN4QyxTQUFTLHdCQUFDLEtBQUQ7S0FBRyxXQUFVO0tBQW1CLE1BQUs7ZUFBUztJQUFTOzs7OztJQUNqRSx3QkFBQyxPQUFEO0tBQUssV0FBVTtlQUFmLENBQ0Usd0JBQUMsVUFBRDtNQUFRLE1BQUs7TUFBUyxXQUFVO01BQStCLFVBQVU7TUFBUSxTQUFTO2dCQUFnQjtLQUFxQjs7OztlQUMvSCx3QkFBQyxVQUFEO01BQVEsTUFBSztNQUFTLFdBQVU7TUFBMEMsVUFBVTtNQUFRLFNBQVM7Z0JBQXJHO09BQXVILFNBQVMsWUFBWTtPQUFpQjtPQUFDLHdCQUFDLE9BQUQsQ0FBTzs7Ozs7TUFBUzs7Ozs7YUFDM0s7Ozs7OztHQUNTOzs7Ozs7Q0FDTjs7Ozs7QUFDZCIsIm5hbWVzIjpbXSwic291cmNlcyI6WyJmb2N1cy10aW1lci1tb2RhbHMudHN4Il0sInZlcnNpb24iOjMsInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZUVmZmVjdCwgdXNlUmVmLCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0JztcbmltcG9ydCB7IG1vdGlvbiB9IGZyb20gJ2ZyYW1lci1tb3Rpb24nO1xuaW1wb3J0IHsgQ2hlY2ssIENsb2NrMywgUGxheSB9IGZyb20gJ2x1Y2lkZS1yZWFjdCc7XG5cbnR5cGUgUmVhZHlUb0ZvY3VzTW9kYWxQcm9wcyA9IHtcbiAgdGl0bGU6IHN0cmluZztcbiAgc3ViamVjdDogc3RyaW5nO1xuICBkZWZhdWx0TWludXRlczogbnVtYmVyO1xuICBlcnJvcjogc3RyaW5nO1xuICBvblN0YXJ0OiAobWludXRlczogbnVtYmVyKSA9PiBQcm9taXNlPGJvb2xlYW4+O1xuICBvbk5vdE5vdzogKCkgPT4gdm9pZDtcbn07XG5cbmV4cG9ydCBmdW5jdGlvbiBSZWFkeVRvRm9jdXNNb2RhbCh7IHRpdGxlLCBzdWJqZWN0LCBkZWZhdWx0TWludXRlcywgZXJyb3IsIG9uU3RhcnQsIG9uTm90Tm93IH06IFJlYWR5VG9Gb2N1c01vZGFsUHJvcHMpIHtcbiAgY29uc3QgW21pbnV0ZXMsIHNldE1pbnV0ZXNdID0gdXNlU3RhdGUoZGVmYXVsdE1pbnV0ZXMpO1xuICBjb25zdCBbc3RhcnRpbmcsIHNldFN0YXJ0aW5nXSA9IHVzZVN0YXRlKGZhbHNlKTtcbiAgY29uc3Qgc3RhcnRSZWYgPSB1c2VSZWY8SFRNTEJ1dHRvbkVsZW1lbnQ+KG51bGwpO1xuXG4gIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgc2V0TWludXRlcyhkZWZhdWx0TWludXRlcyk7XG4gICAgc3RhcnRSZWYuY3VycmVudD8uZm9jdXMoKTtcbiAgfSwgW2RlZmF1bHRNaW51dGVzXSk7XG5cbiAgY29uc3QgY2FuU3RhcnQgPSBOdW1iZXIuaXNJbnRlZ2VyKG1pbnV0ZXMpICYmIG1pbnV0ZXMgPj0gMSAmJiBtaW51dGVzIDw9IDQ4MCAmJiAhc3RhcnRpbmc7XG5cbiAgcmV0dXJuIDxtb3Rpb24uZGl2IGNsYXNzTmFtZT1cIm1vZGFsLWJhY2tkcm9wIGZvY3VzLWZsb3ctYmFja2Ryb3BcIiBpbml0aWFsPXt7IG9wYWNpdHk6IDAgfX0gYW5pbWF0ZT17eyBvcGFjaXR5OiAxIH19IGV4aXQ9e3sgb3BhY2l0eTogMCB9fT5cbiAgICA8bW90aW9uLnNlY3Rpb24gY2xhc3NOYW1lPVwiZm9jdXMtZmxvdy1tb2RhbFwiIHJvbGU9XCJkaWFsb2dcIiBhcmlhLW1vZGFsPVwidHJ1ZVwiIGFyaWEtbGFiZWxsZWRieT1cImZvY3VzLXJlYWR5LXRpdGxlXCIgaW5pdGlhbD17eyBvcGFjaXR5OiAwLCB5OiAxMiwgc2NhbGU6IC45NyB9fSBhbmltYXRlPXt7IG9wYWNpdHk6IDEsIHk6IDAsIHNjYWxlOiAxIH19IGV4aXQ9e3sgb3BhY2l0eTogMCwgeTogOCwgc2NhbGU6IC45OCB9fSB0cmFuc2l0aW9uPXt7IGR1cmF0aW9uOiAuMiB9fSBvbktleURvd249eyhldmVudCkgPT4ge1xuICAgICAgaWYgKGV2ZW50LmtleSA9PT0gJ0VzY2FwZScgJiYgIXN0YXJ0aW5nKSB7IGV2ZW50LnByZXZlbnREZWZhdWx0KCk7IG9uTm90Tm93KCk7IH1cbiAgICAgIGlmIChldmVudC5rZXkgPT09ICdUYWInKSB7XG4gICAgICAgIGNvbnN0IGZvY3VzYWJsZSA9IGV2ZW50LmN1cnJlbnRUYXJnZXQucXVlcnlTZWxlY3RvckFsbDxIVE1MRWxlbWVudD4oJ2J1dHRvbjpub3QoW2Rpc2FibGVkXSksaW5wdXQ6bm90KFtkaXNhYmxlZF0pJyk7XG4gICAgICAgIGNvbnN0IGZpcnN0ID0gZm9jdXNhYmxlWzBdOyBjb25zdCBsYXN0ID0gZm9jdXNhYmxlW2ZvY3VzYWJsZS5sZW5ndGggLSAxXTtcbiAgICAgICAgaWYgKGV2ZW50LnNoaWZ0S2V5ICYmIGRvY3VtZW50LmFjdGl2ZUVsZW1lbnQgPT09IGZpcnN0KSB7IGV2ZW50LnByZXZlbnREZWZhdWx0KCk7IGxhc3Q/LmZvY3VzKCk7IH1cbiAgICAgICAgZWxzZSBpZiAoIWV2ZW50LnNoaWZ0S2V5ICYmIGRvY3VtZW50LmFjdGl2ZUVsZW1lbnQgPT09IGxhc3QpIHsgZXZlbnQucHJldmVudERlZmF1bHQoKTsgZmlyc3Q/LmZvY3VzKCk7IH1cbiAgICAgIH1cbiAgICB9fT5cbiAgICAgIDxzcGFuIGNsYXNzTmFtZT1cImZvY3VzLWZsb3cta2lja2VyXCI+PENsb2NrMyBhcmlhLWhpZGRlbj1cInRydWVcIi8+IFlvdXIgc2Vzc2lvbiBpcyByZWFkeTwvc3Bhbj5cbiAgICAgIDxoMiBpZD1cImZvY3VzLXJlYWR5LXRpdGxlXCI+UmVhZHkgdG8gZm9jdXM/PC9oMj5cbiAgICAgIDxwPllvdXIgc3R1ZHkgc2Vzc2lvbiBpcyByZWFkeS4gU3RhcnQgYSB0aW1lciBub3c/PC9wPlxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJmb2N1cy1mbG93LWNvbnRleHRcIj48c3Ryb25nPntzdWJqZWN0fTwvc3Ryb25nPjxzcGFuIGFyaWEtaGlkZGVuPVwidHJ1ZVwiPsK3PC9zcGFuPjxzcGFuPnt0aXRsZX08L3NwYW4+PC9kaXY+XG4gICAgICA8bGFiZWwgY2xhc3NOYW1lPVwiZm9jdXMtZmxvdy1kdXJhdGlvblwiPlRpbWVyIGxlbmd0aCA8c3Bhbj48aW5wdXQgYXJpYS1sYWJlbD1cIlRpbWVyIGxlbmd0aCBpbiBtaW51dGVzXCIgdHlwZT1cIm51bWJlclwiIG1pbj1cIjFcIiBtYXg9XCI0ODBcIiBzdGVwPVwiMVwiIHZhbHVlPXttaW51dGVzIHx8ICcnfSBvbkNoYW5nZT17KGV2ZW50KSA9PiBzZXRNaW51dGVzKE51bWJlcihldmVudC50YXJnZXQudmFsdWUpKX0vPiBtaW48L3NwYW4+PC9sYWJlbD5cbiAgICAgIHtlcnJvciAmJiA8cCBjbGFzc05hbWU9XCJmb2N1cy1mbG93LWVycm9yXCIgcm9sZT1cImFsZXJ0XCI+e2Vycm9yfTwvcD59XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvY3VzLWZsb3ctYWN0aW9uc1wiPlxuICAgICAgICA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiBjbGFzc05hbWU9XCJzZWNvbmRhcnkgZm9jdXMtZmxvdy1kaXNtaXNzXCIgZGlzYWJsZWQ9e3N0YXJ0aW5nfSBvbkNsaWNrPXtvbk5vdE5vd30+Tm90IG5vdzwvYnV0dG9uPlxuICAgICAgICA8YnV0dG9uIHJlZj17c3RhcnRSZWZ9IHR5cGU9XCJidXR0b25cIiBjbGFzc05hbWU9XCJwcmltYXJ5IGFjdGlvbi1wcmltYXJ5IGZvY3VzLWZsb3ctc3RhcnRcIiBkaXNhYmxlZD17IWNhblN0YXJ0fSBvbkNsaWNrPXthc3luYyAoKSA9PiB7IHNldFN0YXJ0aW5nKHRydWUpOyB0cnkgeyBpZiAoYXdhaXQgb25TdGFydChtaW51dGVzKSkgb25Ob3ROb3coKTsgfSBmaW5hbGx5IHsgc2V0U3RhcnRpbmcoZmFsc2UpOyB9IH19PntzdGFydGluZyA/ICdTdGFydGluZy4uLicgOiAnU3RhcnQgVGltZXInfSA8UGxheSBmaWxsPVwiY3VycmVudENvbG9yXCIvPjwvYnV0dG9uPlxuICAgICAgPC9kaXY+XG4gICAgPC9tb3Rpb24uc2VjdGlvbj5cbiAgPC9tb3Rpb24uZGl2Pjtcbn1cblxudHlwZSBGb2N1c0NvbXBsZXRpb25Nb2RhbFByb3BzID0ge1xuICBtaW51dGVzOiBudW1iZXI7XG4gIGVycm9yOiBzdHJpbmc7XG4gIHNhdmluZzogYm9vbGVhbjtcbiAgb25GaW5pc2hTZXNzaW9uOiAoKSA9PiB2b2lkO1xuICBvbktlZXBTdHVkeWluZzogKCkgPT4gdm9pZDtcbn07XG5cbmV4cG9ydCBmdW5jdGlvbiBGb2N1c0NvbXBsZXRpb25Nb2RhbCh7IG1pbnV0ZXMsIGVycm9yLCBzYXZpbmcsIG9uRmluaXNoU2Vzc2lvbiwgb25LZWVwU3R1ZHlpbmcgfTogRm9jdXNDb21wbGV0aW9uTW9kYWxQcm9wcykge1xuICBjb25zdCBkdXJhdGlvbkNvcHkgPSBtaW51dGVzIDwgMSA/ICdsZXNzIHRoYW4gYSBtaW51dGUnIDogYCR7bWludXRlc30gJHttaW51dGVzID09PSAxID8gJ21pbnV0ZScgOiAnbWludXRlcyd9YDtcblxuICByZXR1cm4gPG1vdGlvbi5kaXYgY2xhc3NOYW1lPVwibW9kYWwtYmFja2Ryb3AgZm9jdXMtZmxvdy1iYWNrZHJvcFwiIGluaXRpYWw9e3sgb3BhY2l0eTogMCB9fSBhbmltYXRlPXt7IG9wYWNpdHk6IDEgfX0gZXhpdD17eyBvcGFjaXR5OiAwIH19PlxuICAgIDxtb3Rpb24uc2VjdGlvbiBjbGFzc05hbWU9XCJmb2N1cy1mbG93LW1vZGFsIGZvY3VzLWZsb3ctY29tcGxldGVcIiByb2xlPVwiZGlhbG9nXCIgYXJpYS1tb2RhbD1cInRydWVcIiBhcmlhLWxhYmVsbGVkYnk9XCJmb2N1cy1jb21wbGV0ZS10aXRsZVwiIGluaXRpYWw9e3sgb3BhY2l0eTogMCwgeTogMTIsIHNjYWxlOiAuOTcgfX0gYW5pbWF0ZT17eyBvcGFjaXR5OiAxLCB5OiAwLCBzY2FsZTogMSB9fSBleGl0PXt7IG9wYWNpdHk6IDAsIHk6IDgsIHNjYWxlOiAuOTggfX0gdHJhbnNpdGlvbj17eyBkdXJhdGlvbjogLjIgfX0gb25LZXlEb3duPXsoZXZlbnQpID0+IHsgaWYgKGV2ZW50LmtleSA9PT0gJ0VzY2FwZScgJiYgIXNhdmluZykgeyBldmVudC5wcmV2ZW50RGVmYXVsdCgpOyBvbktlZXBTdHVkeWluZygpOyB9IH19PlxuICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiZm9jdXMtZmxvdy1raWNrZXJcIj48Q2hlY2sgYXJpYS1oaWRkZW49XCJ0cnVlXCIvPiBGb2N1cyBibG9jayBjb21wbGV0ZTwvc3Bhbj5cbiAgICAgIDxoMiBpZD1cImZvY3VzLWNvbXBsZXRlLXRpdGxlXCI+U2Vzc2lvbiBjb21wbGV0ZS48L2gyPlxuICAgICAgPHA+TmljZSB3b3JrIOKAlCB7ZHVyYXRpb25Db3B5fSBmb2N1c2VkLjwvcD5cbiAgICAgIHtlcnJvciAmJiA8cCBjbGFzc05hbWU9XCJmb2N1cy1mbG93LWVycm9yXCIgcm9sZT1cImFsZXJ0XCI+e2Vycm9yfTwvcD59XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZvY3VzLWZsb3ctYWN0aW9uc1wiPlxuICAgICAgICA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiBjbGFzc05hbWU9XCJzZWNvbmRhcnkgZm9jdXMtZmxvdy1kaXNtaXNzXCIgZGlzYWJsZWQ9e3NhdmluZ30gb25DbGljaz17b25LZWVwU3R1ZHlpbmd9PktlZXAgU3R1ZHlpbmc8L2J1dHRvbj5cbiAgICAgICAgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgY2xhc3NOYW1lPVwicHJpbWFyeSBhY3Rpb24tcHJpbWFyeSBmb2N1cy1mbG93LXN0YXJ0XCIgZGlzYWJsZWQ9e3NhdmluZ30gb25DbGljaz17b25GaW5pc2hTZXNzaW9ufT57c2F2aW5nID8gJ1NhdmluZ+KApicgOiAnRmluaXNoIFNlc3Npb24nfSA8Q2hlY2svPjwvYnV0dG9uPlxuICAgICAgPC9kaXY+XG4gICAgPC9tb3Rpb24uc2VjdGlvbj5cbiAgPC9tb3Rpb24uZGl2Pjtcbn1cbiJdfQ==

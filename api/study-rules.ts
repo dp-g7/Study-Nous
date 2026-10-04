@@ -94,31 +94,110 @@ export function rebalanceMissedSessions(
   return ordered.filter((session) => session.status !== 'planned').concat(movable.map((item) => item.session));
 }
 
-export type PlanningTopic = { id: string; title: string; mastery: number };
+/** Calendar blocks are rescheduled in place; missing a block never manufactures a new session. */
+export function rebalancePlannedBlocks<T extends RebalanceableSession>(sessions: T[], missedId: string, today: Date, deadline?: string): T[] {
+  const tomorrow = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1)).toISOString().slice(0, 10);
+  const updated = sessions.map((session) => ({ ...session }));
+  const missed = updated.find((session) => session.id === missedId);
+  if (!missed || !['planned', 'in_progress'].includes(missed.status)) return updated;
+  missed.status = 'planned';
+  const ordered = updated.filter((session) => session.status === 'planned').sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  let date = tomorrow;
+  for (const session of ordered) {
+    if (session.scheduledDate > date) date = session.scheduledDate;
+    if (deadline && date > deadline) date = deadline;
+    session.scheduledDate = date;
+    const next = new Date(`${date}T00:00:00.000Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    date = next.toISOString().slice(0, 10);
+  }
+  return updated;
+}
+
+export type PlanningTopic = { id: string; title: string; mastery: number; difficulty?: 'introductory' | 'intermediate' | 'advanced'; summary?: string; priority?: number };
 export type PlannedStudySession = { topicId: string; kind: 'learn' | 'practice' | 'review' | 'focus'; title: string; description: string; scheduledDate: string; estimatedMinutes: number };
+
+export function describeStudyAction(kind: PlannedStudySession['kind'], topicTitle: string, minutes = 25) {
+  const topic = topicTitle.trim() || 'this topic';
+  switch (kind) {
+    case 'learn': return `Read your notes on ${topic}, then explain the main idea without looking.`;
+    case 'practice': return `Answer a short quiz on ${topic}. Review each mistake and try it again.`;
+    case 'review': return `Recall ${topic} with flashcards before turning each card over.`;
+    case 'focus': return `Study ${topic} for ${minutes} minutes, then note one point to revisit.`;
+  }
+}
+
+export type StudyGoalKind = 'understand_topic' | 'prepare_exam' | 'finish_exercises' | 'review_weak_points';
+
+export function resolveStudyGoalKind(objective: string): StudyGoalKind {
+  const value = objective.toLowerCase();
+  if (value.includes('exam')) return 'prepare_exam';
+  if (value.includes('exercise') || value.includes('problem')) return 'finish_exercises';
+  if (value.includes('weak') || value.includes('gap')) return 'review_weak_points';
+  return 'understand_topic';
+}
+
+const goalPhases: Record<StudyGoalKind, Array<{ title: string; kind: PlannedStudySession['kind'] }>> = {
+  understand_topic: [
+    { title: 'Learn', kind: 'learn' }, { title: 'Active recall', kind: 'practice' },
+    { title: 'Explain', kind: 'practice' }, { title: 'Review', kind: 'review' },
+  ],
+  prepare_exam: [
+    { title: 'Diagnose', kind: 'practice' }, { title: 'Review gaps', kind: 'review' },
+    { title: 'Practice', kind: 'practice' }, { title: 'Fix mistakes', kind: 'practice' },
+    { title: 'Active recall', kind: 'practice' }, { title: 'Exam check', kind: 'practice' },
+  ],
+  finish_exercises: [
+    { title: 'Prioritize', kind: 'learn' }, { title: 'Solve', kind: 'practice' },
+    { title: 'Check', kind: 'practice' }, { title: 'Retry', kind: 'review' },
+  ],
+  review_weak_points: [
+    { title: 'Target weak areas', kind: 'review' }, { title: 'Active recall', kind: 'practice' },
+    { title: 'Focused practice', kind: 'focus' }, { title: 'Final review', kind: 'review' },
+  ],
+};
+
+function clamp(value: number, minimum: number, maximum: number) {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+export function adaptivePlanStepLimit(topics: PlanningTopic[], availableMinutes: number, dayCount: number, objective = 'Understand the topic') {
+  if (!topics.length) return 0;
+  if (availableMinutes <= 0 || dayCount <= 0) return 0;
+  const kind = resolveStudyGoalKind(objective);
+  const advancedCount = topics.filter((topic) => topic.difficulty === 'advanced').length;
+  const weakCount = topics.filter((topic) => topic.mastery < 0.4).length;
+  const timeBound = Math.ceil(availableMinutes / (advancedCount ? 20 : 30));
+  const materialBound = topics.length * 2 + Math.min(2, advancedCount + (weakCount ? 1 : 0));
+  const complexityAllowance = advancedCount + Math.ceil(weakCount / 2) + Math.max(0, topics.length - 1);
+  const goalBound = Math.min(8, goalPhases[kind].length + complexityAllowance);
+  return clamp(Math.min(timeBound, materialBound, goalBound), 2, 8);
+}
 
 export function buildAdaptiveStudyPlan(
   topics: PlanningTopic[],
   start: Date,
   deadline: Date,
-  minutesPerDay: number,
+  availableMinutes: number,
+  objective = 'Understand the topic',
 ): PlannedStudySession[] {
-  if (!topics.length || minutesPerDay < 1) return [];
+  if (!topics.length || availableMinutes < 1) return [];
   const startDay = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate());
   const deadlineDay = Date.UTC(deadline.getUTCFullYear(), deadline.getUTCMonth(), deadline.getUTCDate());
   const dayCount = Math.floor((deadlineDay - startDay) / 86_400_000) + 1;
   if (dayCount < 1) return [];
+  const stepLimit = adaptivePlanStepLimit(topics, availableMinutes, dayCount, objective);
 
-  const candidates = topics.flatMap((topic) => {
-    const weak = topic.mastery < 0.4;
-    const medium = topic.mastery < 0.75;
+  const candidateGroups = topics.map((topic) => {
+    const weak = topic.mastery < 0.4 || topic.difficulty === 'advanced';
+    const medium = topic.mastery < 0.75 || topic.difficulty === 'intermediate';
     const kinds: PlannedStudySession['kind'][] = weak
       ? ['learn', 'practice', 'review', 'review', 'focus']
       : medium
         ? ['learn', 'practice', 'review', 'focus']
         : ['practice', 'review', 'focus'];
     const fractions = weak ? [0, 0.24, 0.5, 0.76, 0.94] : medium ? [0.08, 0.4, 0.72, 0.94] : [0.42, 0.76, 0.96];
-    return kinds.map((kind, index) => ({
+    const candidates = kinds.map((kind, index) => ({
       topicId: topic.id,
       kind,
       title: `${kind === 'learn' ? 'Learn' : kind === 'practice' ? 'Practice' : kind === 'focus' ? 'Focus' : 'Review'} · ${topic.title}`,
@@ -132,29 +211,57 @@ export function buildAdaptiveStudyPlan(
       targetDay: Math.round((dayCount - 1) * fractions[index]),
       priority: topic.mastery,
     }));
-  }).sort((a, b) => a.priority - b.priority || a.targetDay - b.targetDay);
+    return { topic, candidates };
+  }).sort((a, b) => a.topic.mastery - b.topic.mastery
+    || (b.topic.difficulty === 'advanced' ? 1 : 0) - (a.topic.difficulty === 'advanced' ? 1 : 0)
+    || a.topic.title.localeCompare(b.topic.title));
 
-  const totalCapacity = dayCount * minutesPerDay;
-  const sessionLimit = Math.max(1, Math.floor(totalCapacity / 5));
-  const selected = candidates.slice(0, sessionLimit);
-  const sessionsPerDay = Math.max(1, Math.ceil(selected.length / dayCount));
-  const estimatedMinutes = Math.max(5, Math.min(30, Math.floor(minutesPerDay / sessionsPerDay)));
-  const minutesUsed = Array.from({ length: dayCount }, () => 0);
-  const scheduled = selected.flatMap((candidate) => {
+  const selected = [] as typeof candidateGroups[number]['candidates'];
+  for (let round = 0; selected.length < stepLimit; round += 1) {
+    let added = false;
+    for (const group of candidateGroups) {
+      const candidate = group.candidates[round];
+      if (!candidate) continue;
+      selected.push(candidate);
+      added = true;
+      if (selected.length >= stepLimit) break;
+    }
+    if (!added) break;
+  }
+
+  const phases = goalPhases[resolveStudyGoalKind(objective)];
+  const goalShaped = selected.map((candidate, index) => {
+    const phase = phases[Math.round(index * (phases.length - 1) / Math.max(1, selected.length - 1))];
+    const topic = topics.find((item) => item.id === candidate.topicId);
+    return {
+      ...candidate,
+      kind: phase.kind,
+      title: `${phase.kind[0].toUpperCase()}${phase.kind.slice(1)}: ${topic?.title ?? 'Study topic'}`,
+      description: describeStudyAction(phase.kind, topic?.title ?? 'this topic'),
+    };
+  });
+
+  // The selected time is the budget for the whole plan, not a per-day allowance.
+  // Allocate it in five-minute blocks so each generated step has a practical duration.
+  const durationSlots = Math.floor(availableMinutes / 5);
+  const stepCount = Math.min(goalShaped.length, durationSlots);
+  if (stepCount === 0) return [];
+  const slotsPerStep = Math.floor(durationSlots / stepCount);
+  const extraSlots = durationSlots % stepCount;
+  const scheduled = goalShaped.slice(0, stepCount).map((candidate, index) => {
+    const estimatedMinutes = (slotsPerStep + (index < extraSlots ? 1 : 0)) * 5;
     const dayOrder = Array.from({ length: dayCount }, (_, day) => day)
       .sort((a, b) => Math.abs(a - candidate.targetDay) - Math.abs(b - candidate.targetDay) || a - b);
-    const dayIndex = dayOrder.find((day) => minutesUsed[day] + estimatedMinutes <= minutesPerDay);
-    if (dayIndex === undefined) return [];
-    minutesUsed[dayIndex] += estimatedMinutes;
+    const dayIndex = dayOrder[0] ?? 0;
     const scheduledDay = new Date(startDay + dayIndex * 86_400_000);
-    return [{
+    return {
       topicId: candidate.topicId,
       kind: candidate.kind,
       title: candidate.title,
-      description: candidate.description,
+      description: describeStudyAction(candidate.kind, topics.find((topic) => topic.id === candidate.topicId)?.title ?? 'this topic', estimatedMinutes),
       scheduledDate: scheduledDay.toISOString().slice(0, 10),
       estimatedMinutes,
-    }];
+    };
   });
   return scheduled.sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
 }

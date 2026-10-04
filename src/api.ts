@@ -1,4 +1,6 @@
-const tokenKey = 'studynous:demo-session';
+import { getStudyProfileId, studyProfileIdHeader } from './profile';
+import { cleanUiTextTree } from './ui-text';
+
 const deployedApiUrl = 'https://br-small-poetry-b1oqa26z-api.compute.c-5.eu-central-1.aws.neon.tech';
 
 export class ApiClientError extends Error {
@@ -8,32 +10,19 @@ export class ApiClientError extends Error {
   }
 }
 
-export type TokenStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+export type ApiFunctionUrls = Partial<Record<'materials' | 'planner' | 'coach' | 'quiz' | 'flashcards' | 'calendar', string>>;
 
 export class StudyNousApi {
+  private readonly functionUrls: ApiFunctionUrls;
+
   constructor(
     private readonly baseUrl: string,
-    private readonly storage: TokenStorage,
-    private readonly fetcher: Fetcher = fetch,
-  ) {}
-
-  get hasSession() {
-    return Boolean(this.storage.getItem(tokenKey));
-  }
-
-  clearSession() {
-    this.storage.removeItem(tokenKey);
-  }
-
-  async authenticate(passcode: string) {
-    const response = await this.fetcher(`${this.baseUrl}/access`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ passcode }),
-    });
-    const result = await this.readResponse<{ token: string }>(response, false);
-    this.storage.setItem(tokenKey, result.token);
+    private readonly fetcher: Fetcher = (input, init) => globalThis.fetch(input, init),
+    functionUrls: ApiFunctionUrls = {},
+    private readonly profileIdProvider?: () => string | null,
+  ) {
+    this.functionUrls = functionUrls;
   }
 
   get<T>(path: string) {
@@ -75,25 +64,75 @@ export class StudyNousApi {
   private async request<T>(path: string, init: RequestInit): Promise<T> {
     const headers = new Headers(init.headers);
     if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-    const token = this.storage.getItem(tokenKey);
-    if (token) headers.set('Authorization', `Bearer ${token}`);
-    const response = await this.fetcher(`${this.baseUrl}${path}`, { ...init, headers });
-    return this.readResponse<T>(response, true);
+    const profileId = this.profileIdProvider ? this.profileIdProvider() : this.getBrowserProfileId();
+    if (profileId && !headers.has(studyProfileIdHeader)) headers.set(studyProfileIdHeader, profileId);
+    const featureUrl = this.functionUrlFor(path)?.replace(/\/$/, '');
+    const response = await this.fetcher(`${featureUrl ?? this.baseUrl}${path}`, { ...init, headers });
+    if (featureUrl && featureUrl !== this.baseUrl) {
+      try {
+        return await this.readResponse<T>(response);
+      } catch (cause) {
+        if (!(cause instanceof ApiClientError) || cause.status !== 404 || !['ROUTE_NOT_FOUND', 'INVALID_SERVER_RESPONSE'].includes(cause.code)) throw cause;
+        const fallbackUrls = [this.deployedFunctionUrlFor(path), this.baseUrl, ...Object.values(this.functionUrls)]
+          .filter((url): url is string => !!url && url !== featureUrl)
+          .map((url) => url.replace(/\/$/, ''))
+          .filter((url, index, urls) => urls.indexOf(url) === index);
+        let lastRouteError: ApiClientError = cause;
+        for (const fallbackUrl of fallbackUrls) {
+          try {
+            return await this.readResponse<T>(await this.fetcher(`${fallbackUrl}${path}`, { ...init, headers }));
+          } catch (fallbackError) {
+            if (!(fallbackError instanceof ApiClientError) || fallbackError.status !== 404 || !['ROUTE_NOT_FOUND', 'INVALID_SERVER_RESPONSE'].includes(fallbackError.code)) throw fallbackError;
+            lastRouteError = fallbackError;
+          }
+        }
+        throw lastRouteError;
+      }
+    }
+    return this.readResponse<T>(response);
   }
 
-  private async readResponse<T>(response: Response, clearExpired: boolean): Promise<T> {
+  private functionUrlFor(path: string) {
+    const slug = this.functionSlugFor(path);
+    return slug ? this.functionUrls[slug] : undefined;
+  }
+
+  private functionSlugFor(path: string): keyof ApiFunctionUrls | undefined {
+    // Feature route selection must ignore search/hash fragments. Several app reads
+    // (chat history and calendar) pass query parameters in `path`.
+    const pathname = path.split(/[?#]/, 1)[0];
+    const matches = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+    if (matches('/api/materials')) return 'materials';
+    if (matches('/api/goals') || matches('/api/study-sessions') || matches('/api/plan-steps') || matches('/api/focus-sessions')) return 'planner';
+    if (matches('/api/ai/flashcards') || matches('/api/decks') || matches('/api/flashcards')) return 'flashcards';
+    if (matches('/api/ai/quizzes') || matches('/api/quizzes')) return 'quiz';
+    if (matches('/api/calendar')) return 'calendar';
+    if (matches('/api/ai') || matches('/api/chat/threads')) return 'coach';
+    return undefined;
+  }
+
+  private getBrowserProfileId() {
+    try {
+      return typeof window === 'undefined' ? null : getStudyProfileId(window.localStorage);
+    } catch {
+      return null;
+    }
+  }
+
+  private deployedFunctionUrlFor(path: string) {
+    const slug = this.functionSlugFor(path);
+    return slug ? this.baseUrl.replace('-api.', `-${slug}.`) : undefined;
+  }
+
+  private async readResponse<T>(response: Response): Promise<T> {
     if (response.status === 204) return undefined as T;
     let payload: unknown;
     try {
-      payload = await response.json();
+      payload = cleanUiTextTree(await response.json());
     } catch {
       throw new ApiClientError('INVALID_SERVER_RESPONSE', 'StudyNous received an unreadable response from its API.', response.status);
     }
     if (!response.ok) {
-      if (clearExpired && response.status === 401) {
-        this.clearSession();
-        if (typeof window !== 'undefined') window.dispatchEvent(new Event('studynous:session-expired'));
-      }
       const error = (payload as { error?: { code?: string; message?: string } })?.error;
       throw new ApiClientError(error?.code ?? 'REQUEST_FAILED', error?.message ?? 'The request could not be completed.', response.status);
     }
@@ -143,7 +182,15 @@ export type StudySessionRecord = {
   goalId?: string | null;
   topicId?: string | null;
   materialId?: string | null;
+  planStepId?: string | null;
+  planStepTitle?: string | null;
+  planStepEstimatedMinutes?: number | null;
   kind: 'learn' | 'practice' | 'review' | 'focus';
+  workType?: 'review' | 'practice' | 'quiz' | 'flashcards' | 'teach_me' | 'general_study' | null;
+  isManualCalendarEvent?: boolean;
+  calendarDate?: string | null;
+  calendarTime?: string | null;
+  ownerProfileId?: string | null;
   title: string;
   description: string;
   scheduledAt: string;
@@ -157,10 +204,42 @@ export type StudyGoalRecord = {
   title: string;
   subject: string;
   objective: string;
-  deadline: string;
+  deadline: string | null;
   minutesPerDay: number;
   status: 'active' | 'completed' | 'archived';
   createdAt: string;
+};
+
+export type PlanStepExecution = {
+  objective: string;
+  instructions: string[];
+  completionCondition: string;
+};
+
+export type PlanStepRecord = {
+  id: string;
+  planId: string;
+  sourceSessionId: string;
+  stepNumber: number;
+  title: string;
+  objective: string;
+  executionObjective?: string | null;
+  estimatedMinutes: number;
+  instructions: string[] | null;
+  completionCondition: string | null;
+  status: 'not_started' | 'in_progress' | 'completed';
+  requiredMaterials: Array<{ id: string; title: string }>;
+};
+
+export type FocusSessionRecord = {
+  id: string;
+  studySessionId?: string | null;
+  planStepId?: string | null;
+  planStepTitle?: string | null;
+  startedAt?: string;
+  plannedSeconds: number;
+  focusedSeconds: number;
+  status: 'running' | 'paused' | 'completed' | 'abandoned';
 };
 
 export type AppBootstrap = {
@@ -168,17 +247,16 @@ export type AppBootstrap = {
   materials: MaterialRecord[];
   sessions: StudySessionRecord[];
   topics: TopicRecord[];
-  decks: Array<{ id: string; title: string; createdAt: string; cardCount: number; dueCount: number }>;
+  decks: Array<{ id: string; title: string; createdAt: string; cardCount: number; dueCount: number; studySessionId?: string | null }>;
   sound: { soundName: string; volume: number };
 };
 
 const baseUrl = import.meta.env.VITE_STUDYNOUS_API_URL?.replace(/\/$/, '') || deployedApiUrl;
-const nonBrowserTokenStore = new Map<string, string>();
-const tokenStorage: TokenStorage = typeof window === 'undefined'
-  ? {
-      getItem: (key) => nonBrowserTokenStore.get(key) ?? null,
-      setItem: (key, value) => { nonBrowserTokenStore.set(key, value); },
-      removeItem: (key) => { nonBrowserTokenStore.delete(key); },
-    }
-  : window.sessionStorage;
-export const api = new StudyNousApi(baseUrl, tokenStorage);
+export const api = new StudyNousApi(baseUrl, undefined, {
+  materials: import.meta.env.VITE_STUDYNOUS_MATERIALS_URL || deployedApiUrl.replace('-api.', '-materials.'),
+  planner: import.meta.env.VITE_STUDYNOUS_PLANNER_URL || deployedApiUrl.replace('-api.', '-planner.'),
+  coach: import.meta.env.VITE_STUDYNOUS_COACH_URL || deployedApiUrl.replace('-api.', '-coach.'),
+  quiz: import.meta.env.VITE_STUDYNOUS_QUIZ_URL || deployedApiUrl.replace('-api.', '-quiz.'),
+  flashcards: import.meta.env.VITE_STUDYNOUS_FLASHCARDS_URL || deployedApiUrl.replace('-api.', '-flashcards.'),
+  calendar: import.meta.env.VITE_STUDYNOUS_CALENDAR_URL || deployedApiUrl.replace('-api.', '-calendar.'),
+});

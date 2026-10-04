@@ -1,17 +1,16 @@
 export type FocusSoundOption = {
   name: string;
-  description: string;
   tone: 'blue' | 'brown' | 'white' | 'aqua' | 'mint';
   cutoff: number;
   brownNoise?: boolean;
 };
 
 export const focusSoundOptions: readonly FocusSoundOption[] = [
-  { name: 'Soft blue', description: 'Balanced concentration', tone: 'blue', cutoff: 820 },
-  { name: 'Deep brown', description: 'Calm, low distraction', tone: 'brown', cutoff: 360, brownNoise: true },
-  { name: 'Airy white', description: 'Clean mental space', tone: 'white', cutoff: 1800 },
-  { name: 'Library hush', description: 'Subtle, close atmosphere', tone: 'aqua', cutoff: 560 },
-  { name: 'Distant rain', description: 'Gentle rhythmic texture', tone: 'mint', cutoff: 1100 },
+  { name: 'Soft blue', tone: 'blue', cutoff: 820 },
+  { name: 'Deep brown', tone: 'brown', cutoff: 360, brownNoise: true },
+  { name: 'Airy white', tone: 'white', cutoff: 1800 },
+  { name: 'Library hush', tone: 'aqua', cutoff: 560 },
+  { name: 'Distant rain', tone: 'mint', cutoff: 1100 },
 ];
 
 type AudioGraph = {

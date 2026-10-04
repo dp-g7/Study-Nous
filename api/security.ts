@@ -1,43 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
-
-const tokenLifetimeMs = 8 * 60 * 60 * 1000;
-const digest = (value: string) => createHmac('sha256', 'studynous-demo-passcode').update(value).digest();
-
-export function passcodesMatch(expected: string, supplied: string): boolean {
-  return timingSafeEqual(digest(expected), digest(supplied));
-}
-
-export function issueDemoToken(passcode: string, now = Date.now()): string {
-  const payload = Buffer.from(JSON.stringify({ expiresAt: now + tokenLifetimeMs })).toString('base64url');
-  const signature = createHmac('sha256', passcode).update(payload).digest('base64url');
-  return `${payload}.${signature}`;
-}
-
-export function verifyDemoToken(token: string, passcode: string, now = Date.now()): boolean {
-  const [payload, signature, extra] = token.split('.');
-  if (!payload || !signature || extra) return false;
-
-  const expected = createHmac('sha256', passcode).update(payload).digest();
-  let supplied: Buffer;
-  try {
-    supplied = Buffer.from(signature, 'base64url');
-  } catch {
-    return false;
-  }
-  if (supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) return false;
-
-  try {
-    const decoded: unknown = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return typeof decoded === 'object' && decoded !== null &&
-      'expiresAt' in decoded && typeof decoded.expiresAt === 'number' && decoded.expiresAt > now;
-  } catch {
-    return false;
-  }
-}
-
 type RateLimitOptions = { maxAttempts?: number; windowMs?: number; now?: () => number };
 
-export class DemoPasscodeRateLimiter {
+export class RateLimiter {
   private readonly attempts = new Map<string, { count: number; resetAt: number }>();
   private readonly maxAttempts: number;
   private readonly windowMs: number;

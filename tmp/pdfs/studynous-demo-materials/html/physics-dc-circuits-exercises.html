@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Physics - Exercises</title><style>
+@font-face { font-family: "Segoe Print Local"; src: url("file:///C:/Windows/Fonts/segoepr.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Segoe Print Local"; src: url("file:///C:/Windows/Fonts/segoeprb.ttf") format("truetype"); font-weight: 700; }
+* { box-sizing: border-box; }
+@page { size: letter; margin: 0; }
+html, body { margin: 0; padding: 0; background: #dfe3e6; }
+body { color: #233d58; font-family: "Segoe Print Local", "Segoe Print", "Comic Sans MS", cursive; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { width: 8.5in; height: 11in; position: relative; overflow: hidden; page-break-after: always; padding: .48in .52in .48in .82in; background-color: #fffdf4; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(103,153,191,.25) 27px, rgba(103,153,191,.25) 28px); }
+.sheet:last-child { page-break-after: auto; }
+.sheet:before { content: ""; position: absolute; left: .61in; top: 0; bottom: 0; width: 1px; background: rgba(229,124,129,.52); }
+.sheet:after { content: ""; position: absolute; left: .18in; top: .42in; width: .18in; height: .18in; border-radius: 50%; background: #e6e2d6; box-shadow: 0 2.15in #e6e2d6, 0 4.3in #e6e2d6, 0 6.45in #e6e2d6, 0 8.6in #e6e2d6; opacity: .7; }
+.content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+.mast { height: 68px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px dashed rgba(48,82,111,.3); margin-bottom: 13px; padding-bottom: 5px; }
+.brand { font: 700 8pt/1.3 "Segoe Print Local", "Segoe Print", cursive; text-transform: uppercase; letter-spacing: 1px; color: #658399; }
+.demo { display: inline-block; border: 1px solid #e7aaa5; color: #b96b70; border-radius: 12px; padding: 2px 9px; font-size: 7pt; transform: rotate(-2deg); }
+.identity { margin-top: 6px; font-size: 8.5pt; color: #678196; }
+.title { font-size: 21pt; line-height: 1.2; margin: 6px 0 1px; font-weight: 700; color: #213a56; }
+.subtitle { color: #6a8296; font-size: 9pt; margin: 0; line-height: 1.35; }
+.unit { font-size: 7pt; text-transform: uppercase; letter-spacing: 1px; color: #ba7676; margin-top: 5px; }
+.blocks { font-size: 10.2pt; line-height: 1.43; flex: 1; overflow: hidden; }
+.blocks p { margin: 8px 0 9px; }
+.blocks h3 { font-size: 12pt; color: #315f7e; margin: 11px 0 3px; line-height: 1.25; text-decoration: underline; text-decoration-color: #eda4ad; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.equation { text-align: center; color: #24486b; font-size: 12pt; margin: 8px 10px; padding: 5px 7px; background: rgba(239,225,183,.62); border-radius: 3px; border-bottom: 1px solid rgba(194,152,69,.55); line-height: 1.38; }
+.callout { background: rgba(255,248,218,.8); border-left: 3px solid #e8a1a5; margin: 9px 0; padding: 6px 9px; transform: rotate(-.25deg); }
+.callout:before { content: "remember"; color: #c8757d; font-size: 7pt; display: block; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.hand-list { margin: 5px 0 8px; padding: 0; list-style: none; }
+.hand-list li { position: relative; margin: 4px 0; padding-left: 20px; }
+.hand-list li:before { content: ""; position: absolute; left: 2px; top: 7px; width: 8px; height: 8px; border: 1.6px solid #d77f8a; border-radius: 50%; transform: rotate(-14deg); }
+.grid-table { border-collapse: collapse; margin: 7px auto; font-size: 9pt; width: 88%; background: rgba(255,255,255,.54); }
+.grid-table td { border: 1px solid rgba(68,119,153,.47); padding: 3px 6px; text-align: center; }
+.page-note { font-size: 8.5pt; color: #c36f78; transform: rotate(-2deg); border-bottom: 1px solid #dd9ba0; align-self: flex-end; margin: 0 9px 6px 0; padding: 1px 5px; }
+.footer { display: flex; justify-content: space-between; border-top: 1px dashed rgba(48,82,111,.3); padding-top: 3px; height: 17px; color: #8294a0; font: 7pt/1.2 "Segoe Print Local", "Segoe Print", cursive; }
+.question { margin: 8px 0 9px; padding-left: 35px; position: relative; min-height: 48px; }
+.qnum { position: absolute; left: 0; top: 1px; width: 25px; height: 25px; border: 1.5px solid #e18a92; border-radius: 50%; color: #bc6870; text-align: center; line-height: 22px; font-weight: 700; transform: rotate(-8deg); }
+.qtext { margin: 0; }
+.graph { width: 52%; height: 125px; margin: 7px auto 8px; border: 1px solid rgba(75,119,151,.55); background-image: linear-gradient(rgba(115,161,190,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(115,161,190,.25) 1px, transparent 1px); background-size: 18px 18px; position: relative; }
+.graph:before { content: ""; position: absolute; left: 50%; top: 0; height: 100%; width: 1px; background: #788c91; }
+.graph:after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: #788c91; }
+.mini-label { text-align: center; color: #768b99; font-size: 8pt; margin-top: -3px; }
+.source { border: 1px dashed #cb9295; background: rgba(255,247,224,.76); padding: 7px 10px; margin: 8px 5px; transform: rotate(-.35deg); }
+.source b { color: #b65f69; font-size: 8pt; display: block; margin-bottom: 2px; }
+.circuit { border: 1px dashed rgba(68,119,153,.55); border-radius: 8px; min-height: 80px; margin: 7px 15px; padding: 8px; position: relative; text-align: center; color: #6f8797; }
+.workspace { border-top: 1px dashed #dc9ba0; margin: 8px 0 4px; padding-top: 5px; min-height: 105px; color: #74899a; font-size: 8.5pt; }
+.work-lines { height: 70px; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 22px, rgba(103,153,191,.28) 22px, rgba(103,153,191,.28) 23px); }
+</style></head><body><section class="sheet"><div class="content">
+    <header class="mast"><div><div class="brand">StudyNous / Fieldbook series</div><div class="identity">Physics  /  DC circuits, power &amp; internal resistance</div></div><span class="demo">DEMO SAMPLE</span></header>
+    <div class="unit">Practice exercises  -  Physics</div>
+    <h1 class="title">Reduce the network before calculating</h1><p class="subtitle">Draw the equivalent circuit at each step</p>
+    <div class="blocks"><div class="question"><span class="qnum">1</span><p class="qtext">A 10 V supply is connected to 2 ohm and 3 ohm resistors in series. Find total resistance, current, and the voltage across each resistor. Check that the voltage drops add to 10 V.</p></div><div class="question"><span class="qnum">2</span><p class="qtext">A 12 V supply feeds parallel branches of 4 ohm and 12 ohm. Find total resistance, total current, each branch current, and the current at the junction.</p></div><div class="question"><span class="qnum">3</span><p class="qtext">An 8 ohm lamp is connected to 6 V. Calculate its current and power. Find the energy transferred in 2 minutes.</p></div><p>Sketch question 2 with the source, two branches, and correctly placed meters.</p><div class="circuit">battery - wire - junction - two parallel branches - return path</div><div class="question"><span class="qnum">4</span><p class="qtext">Explain what happens to total resistance and supply current when a third resistor is added in parallel. State the condition that stays the same across every branch.</p></div><div class="workspace">Keep units beside every intermediate answer.<div class="work-lines"></div></div></div>
+    <div class="page-note">Reduce parallel groups first, then series groups.</div>
+    <footer class="footer"><span>Sample student fieldbook  /  DC circuits, power &amp; internal resistance</span><span>physics-dc-circuits  -  1 / 2</span></footer>
+  </div></section><section class="sheet"><div class="content">
+    <header class="mast"><div><div class="brand">StudyNous / Fieldbook series</div><div class="identity">Physics  /  DC circuits, power &amp; internal resistance</div></div><span class="demo">DEMO SAMPLE</span></header>
+    <div class="unit">Practice exercises  -  Physics</div>
+    <h1 class="title">Check a real source</h1><p class="subtitle">The lost volts live inside the cell</p>
+    <div class="blocks"><div class="question"><span class="qnum">5</span><p class="qtext">A cell has emf 9.0 V and internal resistance 0.50 ohm. It supplies 2.0 A. Find the terminal voltage and the power dissipated internally.</p></div><div class="question"><span class="qnum">6</span><p class="qtext">For a source with E = 6.0 V and r = 1.0 ohm, sketch terminal voltage against current. Mark the intercepts and explain their meanings.</p></div><div class="question"><span class="qnum">7</span><p class="qtext">A student connects a voltmeter in series and an ammeter across a lamp. Identify both errors and predict one likely consequence for each reading or component.</p></div><div class="question"><span class="qnum">8</span><p class="qtext">A 5 ohm and 10 ohm resistor are in parallel, then connected in series with 3 ohm. With a 12 V supply, find total current and current in each parallel branch.</p></div><div class="callout">Final check: does branch current add back to the current before the split?</div><div class="workspace">Draw the changing circuit here. Label E, r, and terminal voltage.<div class="work-lines"></div></div></div>
+    <div class="page-note">Terminal voltage falls as load current rises.</div>
+    <footer class="footer"><span>Sample student fieldbook  /  DC circuits, power &amp; internal resistance</span><span>physics-dc-circuits  -  2 / 2</span></footer>
+  </div></section></body></html>

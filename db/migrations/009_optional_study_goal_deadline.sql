@@ -1,0 +1,2 @@
+ALTER TABLE study_goals
+  ALTER COLUMN deadline DROP NOT NULL;

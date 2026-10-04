@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCalendarMonths, buildMonthGrid, formatCalendarMonth } from './calendar';
+import { addCalendarMonths, buildMonthGrid, explicitCalendarEventsOnly, formatCalendarMonth, latestActiveGoalId } from './calendar';
 
 describe('buildMonthGrid', () => {
   it('aligns September 2026 to a Monday-first grid without invented dates', () => {
@@ -29,5 +29,25 @@ describe('buildMonthGrid', () => {
     expect(buildMonthGrid(2028, 1).filter(Boolean)).toHaveLength(29);
     expect(buildMonthGrid(2026, 3).filter(Boolean)).toHaveLength(30);
     expect(buildMonthGrid(2026, 0).filter(Boolean)).toHaveLength(31);
+  });
+
+  it('defaults Calendar to the newest active goal without including completed goals', () => {
+    expect(latestActiveGoalId([
+      { id: 'old', status: 'active', createdAt: '2026-09-20T09:00:00Z' },
+      { id: 'done', status: 'completed', createdAt: '2026-09-27T09:00:00Z' },
+      { id: 'new', status: 'active', createdAt: '2026-09-26T09:00:00Z' },
+    ])).toBe('new');
+    expect(latestActiveGoalId([])).toBeNull();
+  });
+});
+
+describe('explicitCalendarEventsOnly', () => {
+  it('excludes generated plan sessions from Calendar while retaining manually added work', () => {
+    const events = [
+      { id: 'plan-step', isManualCalendarEvent: false },
+      { id: 'manual-work', isManualCalendarEvent: true },
+    ];
+
+    expect(explicitCalendarEventsOnly(events)).toEqual([events[1]]);
   });
 });

@@ -1,3 +1,6 @@
+
+import { cleanUiText } from './ui-text';
+
 export interface FlashcardStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -35,7 +38,11 @@ export function getSavedFlashcardDecks(storage: FlashcardStorage): SavedFlashcar
         typeof (card as { front?: unknown }).front === 'string' &&
         typeof (card as { back?: unknown }).back === 'string'
       )
-    );
+    ).map((deck) => ({
+      ...deck,
+      title: cleanUiText(deck.title),
+      cards: deck.cards.map((card) => ({ front: cleanUiText(card.front), back: cleanUiText(card.back) })),
+    }));
   } catch {
     return [];
   }
@@ -45,7 +52,12 @@ export function saveFlashcardDeck(
   deck: Omit<SavedFlashcardDeck, 'savedAt'>,
   storage: FlashcardStorage,
 ): SavedFlashcardDeck {
-  const savedDeck: SavedFlashcardDeck = { ...deck, savedAt: new Date().toISOString() };
+  const savedDeck: SavedFlashcardDeck = {
+    ...deck,
+    title: cleanUiText(deck.title),
+    cards: deck.cards.map((card) => ({ front: cleanUiText(card.front), back: cleanUiText(card.back) })),
+    savedAt: new Date().toISOString(),
+  };
   const decks = getSavedFlashcardDecks(storage).filter((existing) => existing.id !== deck.id);
   storage.setItem(libraryKey, JSON.stringify([savedDeck, ...decks]));
   return savedDeck;

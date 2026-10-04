@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Computer Science - Exercises</title><style>
+@font-face { font-family: "Segoe Print Local"; src: url("file:///C:/Windows/Fonts/segoepr.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Segoe Print Local"; src: url("file:///C:/Windows/Fonts/segoeprb.ttf") format("truetype"); font-weight: 700; }
+* { box-sizing: border-box; }
+@page { size: letter; margin: 0; }
+html, body { margin: 0; padding: 0; background: #dfe3e6; }
+body { color: #233d58; font-family: "Segoe Print Local", "Segoe Print", "Comic Sans MS", cursive; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { width: 8.5in; height: 11in; position: relative; overflow: hidden; page-break-after: always; padding: .48in .52in .48in .82in; background-color: #fffdf4; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(103,153,191,.25) 27px, rgba(103,153,191,.25) 28px); }
+.sheet:last-child { page-break-after: auto; }
+.sheet:before { content: ""; position: absolute; left: .61in; top: 0; bottom: 0; width: 1px; background: rgba(229,124,129,.52); }
+.sheet:after { content: ""; position: absolute; left: .18in; top: .42in; width: .18in; height: .18in; border-radius: 50%; background: #e6e2d6; box-shadow: 0 2.15in #e6e2d6, 0 4.3in #e6e2d6, 0 6.45in #e6e2d6, 0 8.6in #e6e2d6; opacity: .7; }
+.content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+.mast { height: 68px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px dashed rgba(48,82,111,.3); margin-bottom: 13px; padding-bottom: 5px; }
+.brand { font: 700 8pt/1.3 "Segoe Print Local", "Segoe Print", cursive; text-transform: uppercase; letter-spacing: 1px; color: #658399; }
+.demo { display: inline-block; border: 1px solid #e7aaa5; color: #b96b70; border-radius: 12px; padding: 2px 9px; font-size: 7pt; transform: rotate(-2deg); }
+.identity { margin-top: 6px; font-size: 8.5pt; color: #678196; }
+.title { font-size: 21pt; line-height: 1.2; margin: 6px 0 1px; font-weight: 700; color: #213a56; }
+.subtitle { color: #6a8296; font-size: 9pt; margin: 0; line-height: 1.35; }
+.unit { font-size: 7pt; text-transform: uppercase; letter-spacing: 1px; color: #ba7676; margin-top: 5px; }
+.blocks { font-size: 10.2pt; line-height: 1.43; flex: 1; overflow: hidden; }
+.blocks p { margin: 8px 0 9px; }
+.blocks h3 { font-size: 12pt; color: #315f7e; margin: 11px 0 3px; line-height: 1.25; text-decoration: underline; text-decoration-color: #eda4ad; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.equation { text-align: center; color: #24486b; font-size: 12pt; margin: 8px 10px; padding: 5px 7px; background: rgba(239,225,183,.62); border-radius: 3px; border-bottom: 1px solid rgba(194,152,69,.55); line-height: 1.38; }
+.callout { background: rgba(255,248,218,.8); border-left: 3px solid #e8a1a5; margin: 9px 0; padding: 6px 9px; transform: rotate(-.25deg); }
+.callout:before { content: "remember"; color: #c8757d; font-size: 7pt; display: block; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.hand-list { margin: 5px 0 8px; padding: 0; list-style: none; }
+.hand-list li { position: relative; margin: 4px 0; padding-left: 20px; }
+.hand-list li:before { content: ""; position: absolute; left: 2px; top: 7px; width: 8px; height: 8px; border: 1.6px solid #d77f8a; border-radius: 50%; transform: rotate(-14deg); }
+.grid-table { border-collapse: collapse; margin: 7px auto; font-size: 9pt; width: 88%; background: rgba(255,255,255,.54); }
+.grid-table td { border: 1px solid rgba(68,119,153,.47); padding: 3px 6px; text-align: center; }
+.page-note { font-size: 8.5pt; color: #c36f78; transform: rotate(-2deg); border-bottom: 1px solid #dd9ba0; align-self: flex-end; margin: 0 9px 6px 0; padding: 1px 5px; }
+.footer { display: flex; justify-content: space-between; border-top: 1px dashed rgba(48,82,111,.3); padding-top: 3px; height: 17px; color: #8294a0; font: 7pt/1.2 "Segoe Print Local", "Segoe Print", cursive; }
+.question { margin: 8px 0 9px; padding-left: 35px; position: relative; min-height: 48px; }
+.qnum { position: absolute; left: 0; top: 1px; width: 25px; height: 25px; border: 1.5px solid #e18a92; border-radius: 50%; color: #bc6870; text-align: center; line-height: 22px; font-weight: 700; transform: rotate(-8deg); }
+.qtext { margin: 0; }
+.graph { width: 52%; height: 125px; margin: 7px auto 8px; border: 1px solid rgba(75,119,151,.55); background-image: linear-gradient(rgba(115,161,190,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(115,161,190,.25) 1px, transparent 1px); background-size: 18px 18px; position: relative; }
+.graph:before { content: ""; position: absolute; left: 50%; top: 0; height: 100%; width: 1px; background: #788c91; }
+.graph:after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: #788c91; }
+.mini-label { text-align: center; color: #768b99; font-size: 8pt; margin-top: -3px; }
+.source { border: 1px dashed #cb9295; background: rgba(255,247,224,.76); padding: 7px 10px; margin: 8px 5px; transform: rotate(-.35deg); }
+.source b { color: #b65f69; font-size: 8pt; display: block; margin-bottom: 2px; }
+.circuit { border: 1px dashed rgba(68,119,153,.55); border-radius: 8px; min-height: 80px; margin: 7px 15px; padding: 8px; position: relative; text-align: center; color: #6f8797; }
+.workspace { border-top: 1px dashed #dc9ba0; margin: 8px 0 4px; padding-top: 5px; min-height: 105px; color: #74899a; font-size: 8.5pt; }
+.work-lines { height: 70px; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 22px, rgba(103,153,191,.28) 22px, rgba(103,153,191,.28) 23px); }
+</style></head><body><section class="sheet"><div class="content">
+    <header class="mast"><div><div class="brand">StudyNous / Fieldbook series</div><div class="identity">Computer Science  /  Algorithms, data structures &amp; complexity</div></div><span class="demo">DEMO SAMPLE</span></header>
+    <div class="unit">Practice exercises  -  Computer Science</div>
+    <h1 class="title">Trace the search, count the work</h1><p class="subtitle">Record each comparison and the remaining range</p>
+    <div class="blocks"><table class="grid-table"><tr><td>Index</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td>Value</td><td>4</td><td>9</td><td>13</td><td>18</td><td>24</td><td>31</td><td>38</td><td>46</td></tr></table><div class="question"><span class="qnum">1</span><p class="qtext">Use binary search to find 31 in the sorted list. Show the midpoint index and value at every comparison, then count the comparisons.</p></div><div class="question"><span class="qnum">2</span><p class="qtext">Trace the same list with linear search. How many comparisons are needed to find 31? Compare the traces, not just the Big O labels.</p></div><div class="question"><span class="qnum">3</span><p class="qtext">The list is accidentally shuffled. Explain exactly why the binary-search discard rule can now lose the target. What must happen before searching?</p></div><div class="question"><span class="qnum">4</span><p class="qtext">A list has 1,024 sorted items. About how many halvings reduce the candidate range to one item? Explain the power-of-two connection.</p></div><div class="callout">Write down the invariant: the target, if present, remains inside the current candidate interval.</div><div class="workspace">Track low, high, and midpoint for each pass.<div class="work-lines"></div></div></div>
+    <div class="page-note">Use zero-based indexes consistently.</div>
+    <footer class="footer"><span>Sample student fieldbook  /  Algorithms, data structures &amp; complexity</span><span>computer-science-algorithms  -  1 / 2</span></footer>
+  </div></section><section class="sheet"><div class="content">
+    <header class="mast"><div><div class="brand">StudyNous / Fieldbook series</div><div class="identity">Computer Science  /  Algorithms, data structures &amp; complexity</div></div><span class="demo">DEMO SAMPLE</span></header>
+    <div class="unit">Practice exercises  -  Computer Science</div>
+    <h1 class="title">Choose a structure, defend a bound</h1><p class="subtitle">Include time, memory, and assumptions</p>
+    <div class="blocks"><div class="question"><span class="qnum">5</span><p class="qtext">Trace insertion sort on [7, 3, 5, 2]. Show the sorted prefix after each insertion and count value comparisons.</p></div><div class="question"><span class="qnum">6</span><p class="qtext">A program repeatedly looks up student records by ID. Compare an array scan with a hash table. What changes in expected time and memory use?</p></div><div class="question"><span class="qnum">7</span><p class="qtext">An algorithm has one loop over n items and, inside it, another loop over n items. Give a simple upper-bound growth class and explain the operation count.</p></div><div class="question"><span class="qnum">8</span><p class="qtext">You must sort records by last name, then keep their existing order for equal names. Which property of the sorting method matters, and why?</p></div><div class="question"><span class="qnum">9</span><p class="qtext">Design one input that is friendly to insertion sort and one that makes its work large. State what feature of each input causes the difference.</p></div><div class="workspace">Use this area for the four insertion-sort passes.<div class="work-lines"></div></div></div>
+    <div class="page-note">State assumptions when describing average performance.</div>
+    <footer class="footer"><span>Sample student fieldbook  /  Algorithms, data structures &amp; complexity</span><span>computer-science-algorithms  -  2 / 2</span></footer>
+  </div></section></body></html>

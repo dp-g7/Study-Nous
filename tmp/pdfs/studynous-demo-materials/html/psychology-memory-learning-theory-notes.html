@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Psychology - Theory Notes</title><style>
+@font-face { font-family: "Segoe Print Local"; src: url("file:///C:/Windows/Fonts/segoepr.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Segoe Print Local"; src: url("file:///C:/Windows/Fonts/segoeprb.ttf") format("truetype"); font-weight: 700; }
+* { box-sizing: border-box; }
+@page { size: letter; margin: 0; }
+html, body { margin: 0; padding: 0; background: #dfe3e6; }
+body { color: #233d58; font-family: "Segoe Print Local", "Segoe Print", "Comic Sans MS", cursive; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { width: 8.5in; height: 11in; position: relative; overflow: hidden; page-break-after: always; padding: .48in .52in .48in .82in; background-color: #fffdf4; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, rgba(103,153,191,.25) 27px, rgba(103,153,191,.25) 28px); }
+.sheet:last-child { page-break-after: auto; }
+.sheet:before { content: ""; position: absolute; left: .61in; top: 0; bottom: 0; width: 1px; background: rgba(229,124,129,.52); }
+.sheet:after { content: ""; position: absolute; left: .18in; top: .42in; width: .18in; height: .18in; border-radius: 50%; background: #e6e2d6; box-shadow: 0 2.15in #e6e2d6, 0 4.3in #e6e2d6, 0 6.45in #e6e2d6, 0 8.6in #e6e2d6; opacity: .7; }
+.content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+.mast { height: 68px; display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px dashed rgba(48,82,111,.3); margin-bottom: 13px; padding-bottom: 5px; }
+.brand { font: 700 8pt/1.3 "Segoe Print Local", "Segoe Print", cursive; text-transform: uppercase; letter-spacing: 1px; color: #658399; }
+.demo { display: inline-block; border: 1px solid #e7aaa5; color: #b96b70; border-radius: 12px; padding: 2px 9px; font-size: 7pt; transform: rotate(-2deg); }
+.identity { margin-top: 6px; font-size: 8.5pt; color: #678196; }
+.title { font-size: 21pt; line-height: 1.2; margin: 6px 0 1px; font-weight: 700; color: #213a56; }
+.subtitle { color: #6a8296; font-size: 9pt; margin: 0; line-height: 1.35; }
+.unit { font-size: 7pt; text-transform: uppercase; letter-spacing: 1px; color: #ba7676; margin-top: 5px; }
+.blocks { font-size: 10.2pt; line-height: 1.43; flex: 1; overflow: hidden; }
+.blocks p { margin: 8px 0 9px; }
+.blocks h3 { font-size: 12pt; color: #315f7e; margin: 11px 0 3px; line-height: 1.25; text-decoration: underline; text-decoration-color: #eda4ad; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.equation { text-align: center; color: #24486b; font-size: 12pt; margin: 8px 10px; padding: 5px 7px; background: rgba(239,225,183,.62); border-radius: 3px; border-bottom: 1px solid rgba(194,152,69,.55); line-height: 1.38; }
+.callout { background: rgba(255,248,218,.8); border-left: 3px solid #e8a1a5; margin: 9px 0; padding: 6px 9px; transform: rotate(-.25deg); }
+.callout:before { content: "remember"; color: #c8757d; font-size: 7pt; display: block; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.hand-list { margin: 5px 0 8px; padding: 0; list-style: none; }
+.hand-list li { position: relative; margin: 4px 0; padding-left: 20px; }
+.hand-list li:before { content: ""; position: absolute; left: 2px; top: 7px; width: 8px; height: 8px; border: 1.6px solid #d77f8a; border-radius: 50%; transform: rotate(-14deg); }
+.grid-table { border-collapse: collapse; margin: 7px auto; font-size: 9pt; width: 88%; background: rgba(255,255,255,.54); }
+.grid-table td { border: 1px solid rgba(68,119,153,.47); padding: 3px 6px; text-align: center; }
+.page-note { font-size: 8.5pt; color: #c36f78; transform: rotate(-2deg); border-bottom: 1px solid #dd9ba0; align-self: flex-end; margin: 0 9px 6px 0; padding: 1px 5px; }
+.footer { display: flex; justify-content: space-between; border-top: 1px dashed rgba(48,82,111,.3); padding-top: 3px; height: 17px; color: #8294a0; font: 7pt/1.2 "Segoe Print Local", "Segoe Print", cursive; }
+.question { margin: 8px 0 9px; padding-left: 35px; position: relative; min-height: 48px; }
+.qnum { position: absolute; left: 0; top: 1px; width: 25px; height: 25px; border: 1.5px solid #e18a92; border-radius: 50%; color: #bc6870; text-align: center; line-height: 22px; font-weight: 700; transform: rotate(-8deg); }
+.qtext { margin: 0; }
+.graph { width: 52%; height: 125px; margin: 7px auto 8px; border: 1px solid rgba(75,119,151,.55); background-image: linear-gradient(rgba(115,161,190,.25) 1px, transparent 1px), linear-gradient(90deg, rgba(115,161,190,.25) 1px, transparent 1px); background-size: 18px 18px; position: relative; }
+.graph:before { content: ""; position: absolute; left: 50%; top: 0; height: 100%; width: 1px; background: #788c91; }
+.graph:after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: #788c91; }
+.mini-label { text-align: center; color: #768b99; font-size: 8pt; margin-top: -3px; }
+.source { border: 1px dashed #cb9295; background: rgba(255,247,224,.76); padding: 7px 10px; margin: 8px 5px; transform: rotate(-.35deg); }
+.source b { color: #b65f69; font-size: 8pt; display: block; margin-bottom: 2px; }
+.circuit { border: 1px dashed rgba(68,119,153,.55); border-radius: 8px; min-height: 80px; margin: 7px 15px; padding: 8px; position: relative; text-align: center; color: #6f8797; }
+.workspace { border-top: 1px dashed #dc9ba0; margin: 8px 0 4px; padding-top: 5px; min-height: 105px; color: #74899a; font-size: 8.5pt; }
+.work-lines { height: 70px; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 22px, rgba(103,153,191,.28) 22px, rgba(103,153,191,.28) 23px); }
+</style></head><body><section class="sheet"><div class="content">
+    <header class="mast"><div><div class="brand">StudyNous / Fieldbook series</div><div class="identity">Psychology  /  Memory, attention &amp; learning</div></div><span class="demo">DEMO SAMPLE</span></header>
+    <div class="unit">Theory notes  -  Psychology</div>
+    <h1 class="title">Attention is the doorway, not the whole memory</h1><p class="subtitle">Encoding, storage, and retrieval can fail in different ways</p>
+    <div class="blocks"><p>Memory is often described through encoding, storage, and retrieval. Attention influences what is encoded, but a missed answer later does not prove the information was never stored. Retrieval cues, interference, context, stress, and elapsed time can all affect access.</p><h3>Working memory and long-term knowledge</h3><p>Working memory holds and manipulates a limited amount of information at once. Chunking combines familiar elements into meaningful units, reducing the number of separate pieces being handled. Prior knowledge changes what can be chunked.</p><ul class="hand-list"><li>Elaborate: connect a new idea to an example or prior concept.</li><li>Organize: group related ideas and compare their boundaries.</li><li>Retrieve: attempt to recall before looking at the notes.</li><li>Check: correct the attempt with feedback, then try again later.</li></ul><div class="callout">A reread can feel fluent because the page is familiar. That feeling is not the same as being able to explain the idea without the page.</div><p>Forgetting is not one process. Competing memories can interfere, cues may be weak, and details can change when reconstructed. Use specific evidence rather than treating a memory as a perfect recording.</p></div>
+    <div class="page-note">Familiarity is not a reliable mastery check.</div>
+    <footer class="footer"><span>Sample student fieldbook  /  Memory, attention &amp; learning</span><span>psychology-memory-learning  -  1 / 2</span></footer>
+  </div></section><section class="sheet"><div class="content">
+    <header class="mast"><div><div class="brand">StudyNous / Fieldbook series</div><div class="identity">Psychology  /  Memory, attention &amp; learning</div></div><span class="demo">DEMO SAMPLE</span></header>
+    <div class="unit">Theory notes  -  Psychology</div>
+    <h1 class="title">Practice that builds durable recall</h1><p class="subtitle">Retrieval and spacing make learning visible</p>
+    <div class="blocks"><p>Retrieval practice means attempting to recall information before seeing it. A short quiz, blank-page explanation, or flashcard can reveal gaps. Feedback matters: correct errors promptly and keep an accurate version to retrieve next time.</p><div class="equation">Learn -> recall -> check -> space -> recall again</div><p>Spacing distributes practice over time instead of massing every repetition into one sitting. The useful interval depends on the material and how long it must be retained; a missed retrieval is a signal to shorten the next gap and add support.</p><h3>Choose practice for the target</h3><ul class="hand-list"><li>Definitions: recall the term and generate an example.</li><li>Procedures: solve a new problem, then inspect each step.</li><li>Distinctions: explain why two similar ideas are not interchangeable.</li><li>Transfer: apply the idea to a changed situation.</li></ul><div class="callout">Interleaving mixes related problem types so the learner must choose a method. It may feel harder than blocked repetition, so use it after the basic steps are understood.</div><p>A useful study loop is brief, specific, and followed by feedback. Track which prompt caused difficulty rather than only recording minutes spent.</p></div>
+    <div class="page-note">Practice the kind of recall the task will require.</div>
+    <footer class="footer"><span>Sample student fieldbook  /  Memory, attention &amp; learning</span><span>psychology-memory-learning  -  2 / 2</span></footer>
+  </div></section></body></html>
