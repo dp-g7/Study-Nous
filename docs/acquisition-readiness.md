@@ -1,6 +1,6 @@
 # StudyNous acquisition readiness
 
-**Reviewed:** 2026-12-26
+**Reviewed:** 2026-12-27
 **Scope:** buyer-marketplace preparation for the existing StudyNous web app. The landing page is being produced separately.
 
 **Owner's target from the provided acquisition plan:** at least $1,000 sale proceeds in roughly 60 days. This is a goal, not a valuation or a public asking price.
@@ -9,22 +9,21 @@
 
 - StudyNous is a React, TypeScript, and Vite web app with a Hono API deployed as Neon Functions, Neon Postgres, private object storage, and server-side Gemini calls.
 - The product contains material upload and analysis, goal-based study planning, session-scoped chat, quizzes, flashcards, focus timing, calendar, and progress/profile surfaces.
-- The current source adds email/password sign-in through Neon Managed Auth. Each Neon Function verifies the bearer JWT and derives the owner ID from its signed subject; client supplied profile IDs are ignored. Protected API routes and SQL reads/writes are owner scoped, and new owner-required records reject null owners.
-- The account and ownership changes are local only. Neon Managed Auth is not enabled in the production project, migration `011_account_ownership.sql` has not been applied there, and production Functions have not been redeployed. Production therefore remains on its prior access behavior until those steps are completed.
+- The current source includes email/password sign-in, email verification by one-time code, and password recovery by one-time code. `neon.ts` requires verified email and revokes existing sessions after a password reset. Each Neon Function verifies the bearer JWT and derives the owner ID from its signed subject; client supplied profile IDs are ignored. Protected API routes and SQL reads/writes are owner scoped, and new owner-required records reject null owners.
+- The account and ownership changes are pushed to GitHub but are not applied to production. Neon Managed Auth is not enabled in the production project, migration `011_account_ownership.sql` has not been applied there, and production Functions have not been redeployed. Production therefore remains on its prior access behavior until those steps are completed.
 - Existing records without an explicit verified-account mapping are preserved but inaccessible to signed-in accounts pending an individually reviewed migration. The earlier read-only production check found shared ownerless data. A guarded cleanup removed 126 old sessions and 8 linked chat threads; no content from the six remaining sessionless chats was read or removed.
 - No account-deletion flow exists yet. The repository has no Android or iOS wrapper, store package, or PWA installation manifest. List it as a web product/demo, not a published mobile app.
 - No repository-level `LICENSE` file was found. The current dependency inventory is in [`docs/third-party-licenses.md`](third-party-licenses.md); confirm ownership, asset rights, and third-party license terms before offering an exclusive source/IP transfer.
 - The landing page, public demo URL, final recording, screenshots, current operating-cost figures, and production deployment verification are not part of this repository review.
 - The latest local planner change now persists multiple topic-linked Learn/Practice/Review/Focus steps using the existing adaptive planner. It has a focused workflow test, but this local change has not been deployed or checked against the live database in this pass.
 
-## Local verification (2026-12-26)
+## Verification (2026-12-27)
 
-- `npm test`: 30 test files and 179 tests passed.
-- `npm run build`: TypeScript checks and production client build passed. The tracked `dist/` output was regenerated from the current source.
-- `npm audit --omit=dev`: 0 reported vulnerabilities in the production dependency tree. Development dependencies were not included in this check.
-- Direct dependencies are exact-pinned, and GitHub Actions passed a clean `npm ci`, the existing tests, the production build, and `npm audit --omit=dev` for commit `8717b5f`.
+- GitHub Actions passed a clean dependency install, all 30 test files and 179 tests, the production build including TypeScript checks for `neon.ts`, and `npm audit --omit=dev` on commit `38b2221`.
+- Direct dependencies are exact-pinned. `@neon/config` is pinned to `1.19.0` so the committed Managed Auth settings use the current config interface.
 - Vite reports the generated JavaScript chunk is 572.63 kB before gzip (178.33 kB gzipped), above its 500 kB warning threshold. The build passes, but initial-load bundle size remains a performance follow-up.
-- No production migration or deployment was performed. Live auth, account isolation, and product flows still need verification after enabling Auth, configuring the deployed app origin, applying migration 011, and deploying all Functions. Configure Neon Auth trusted domains and production email delivery before public sign-up.
+- The documented one-time cleanup on 2026-12-26 removed 126 old production study sessions and 8 linked chats. It preserved the six sessionless chats and other ownerless rows; no remaining ownerless content was read or removed.
+- No production migration or application deployment was performed. Live auth, account isolation, and product flows still need verification after enabling Auth, configuring the deployed app origin, applying migration 011, and deploying all Functions. Configure Neon Auth trusted domains, OTP verification, production email delivery, and localhost access before public sign-up.
 
 ## Buyer listing claims
 
