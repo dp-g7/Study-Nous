@@ -1,7 +1,11 @@
 import { defineConfig } from "@neon/config/v1";
 
+const sharedFunctionEnv = {
+  STUDYNOUS_ALLOWED_ORIGINS: process.env.STUDYNOUS_ALLOWED_ORIGINS ?? "",
+};
+
 export default defineConfig({
-  auth: false,
+  auth: true,
   buckets: {
     uploads: { access: "private" },
   },
@@ -10,6 +14,7 @@ export default defineConfig({
       name: "api",
       source: "./api/index.ts",
       env: {
+        ...sharedFunctionEnv,
         GEMINI_API_KEY: process.env.GEMINI_API_KEY!,
         GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash",
       },
@@ -18,6 +23,7 @@ export default defineConfig({
       name: "materials",
       source: "./api/materials.ts",
       env: {
+        ...sharedFunctionEnv,
         GEMINI_API_KEY: process.env.GEMINI_API_KEY!,
         GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash",
       },
@@ -26,6 +32,7 @@ export default defineConfig({
       name: "planner",
       source: "./api/planner.ts",
       env: {
+        ...sharedFunctionEnv,
         GEMINI_API_KEY: process.env.GEMINI_API_KEY!,
         GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash",
       },
@@ -34,6 +41,7 @@ export default defineConfig({
       name: "coach",
       source: "./api/coach.ts",
       env: {
+        ...sharedFunctionEnv,
         GEMINI_API_KEY: process.env.GEMINI_API_KEY!,
         GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash",
       },
@@ -41,16 +49,17 @@ export default defineConfig({
     quiz: {
       name: "quiz",
       source: "./api/quiz.ts",
-      env: { GEMINI_API_KEY: process.env.GEMINI_API_KEY!, GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash" },
+      env: { ...sharedFunctionEnv, GEMINI_API_KEY: process.env.GEMINI_API_KEY!, GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash" },
     },
     flashcards: {
       name: "flashcards",
       source: "./api/flashcards.ts",
-      env: { GEMINI_API_KEY: process.env.GEMINI_API_KEY!, GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash" },
+      env: { ...sharedFunctionEnv, GEMINI_API_KEY: process.env.GEMINI_API_KEY!, GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-3.7-flash" },
     },
     calendar: {
       name: "calendar",
       source: "./api/calendar.ts",
+      env: sharedFunctionEnv,
     },
   },
 });

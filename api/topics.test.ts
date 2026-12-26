@@ -17,13 +17,15 @@ describe('findOrCreateTopic', () => {
     const topicId = await findOrCreateTopic(client, 'Cell membrane', 'Controls movement into and out of the cell.', {
       goalId: 'goal-id',
       materialId: 'material-id',
+      ownerProfileId: 'profile-id',
     });
 
     expect(topicId).toBe('topic-id');
     expect(calls[0].sql).toContain('goal_id IS NOT DISTINCT FROM $2::uuid');
     expect(calls[0].sql).toContain('material_id IS NOT DISTINCT FROM $3::uuid');
-    expect(calls[1].sql).toContain('(goal_id, material_id, title, summary)');
-    expect(calls[1].values).toEqual(['goal-id', 'material-id', 'Cell membrane', 'Controls movement into and out of the cell.']);
+    expect(calls[0].values[3]).toBe('profile-id');
+    expect(calls[1].sql).toContain('(owner_profile_id, goal_id, material_id, title, summary)');
+    expect(calls[1].values).toEqual(['profile-id', 'goal-id', 'material-id', 'Cell membrane', 'Controls movement into and out of the cell.']);
   });
 
   it('reuses an existing topic only from the same goal/material context', async () => {
@@ -36,7 +38,7 @@ describe('findOrCreateTopic', () => {
       },
     } as unknown as PoolClient;
 
-    const topicId = await findOrCreateTopic(client, 'Cell membrane', '', { goalId: 'goal-id', materialId: 'material-id' });
+    const topicId = await findOrCreateTopic(client, 'Cell membrane', '', { goalId: 'goal-id', materialId: 'material-id', ownerProfileId: 'profile-id' });
 
     expect(topicId).toBe('existing-topic');
     expect(insertCalled).toBe(false);

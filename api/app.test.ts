@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Pool } from 'pg';
-import { createApiApp, getStudyMaterialContext } from './app';
+import { createApiApp as createRawApiApp, getStudyMaterialContext, type ApiOptions } from './app';
+
+const fixtureProfileId = '7c4ad68f-145d-43db-9959-9ef3e0f16bc7';
+function createApiApp(options: ApiOptions = {}) {
+  return createRawApiApp({ ...options, resolveProfileId: options.resolveProfileId ?? ((request) => request.headers.get('x-studynous-profile-id') ?? fixtureProfileId) });
+}
 
 describe('Neon API entry', () => {
   it('uses the active goal\'s attached materials instead of unrelated selected materials', async () => {
@@ -15,7 +20,7 @@ describe('Neon API entry', () => {
       },
     } as unknown as Pool;
 
-    const context = await getStudyMaterialContext(pool, ['d81ad10e-81e0-4d45-9b81-65f3c716d23c'], '0e7f0b10-dc65-49ae-bcd8-d6545295f38b');
+    const context = await getStudyMaterialContext(pool, fixtureProfileId, ['d81ad10e-81e0-4d45-9b81-65f3c716d23c'], '0e7f0b10-dc65-49ae-bcd8-d6545295f38b');
 
     expect(context.materialIds).toEqual([linkedMaterial.id]);
     expect(context.text).toContain('Newton\'s laws.');
@@ -31,7 +36,7 @@ describe('Neon API entry', () => {
         : sql.includes('ANY($1::uuid[])') ? { rows: [attachment], rowCount: 1 } : { rows: [], rowCount: 0 },
     } as unknown as Pool;
 
-    const context = await getStudyMaterialContext(pool, [attachment.id], '0e7f0b10-dc65-49ae-bcd8-d6545295f38b', { allowRecentFallback: false, includeSelectedWithGoal: true });
+    const context = await getStudyMaterialContext(pool, fixtureProfileId, [attachment.id], '0e7f0b10-dc65-49ae-bcd8-d6545295f38b', { allowRecentFallback: false, includeSelectedWithGoal: true });
 
     expect(context.materialIds).toEqual([linked.id, attachment.id]);
     expect(context.text).toContain('Newton\'s laws.');
@@ -42,7 +47,7 @@ describe('Neon API entry', () => {
     const queries: string[] = [];
     const pool = { query: async (sql: string) => { queries.push(sql); return { rows: [], rowCount: 0 }; } } as unknown as Pool;
 
-    const context = await getStudyMaterialContext(pool, [], undefined, { allowRecentFallback: false });
+    const context = await getStudyMaterialContext(pool, fixtureProfileId, [], undefined, { allowRecentFallback: false });
 
     expect(context).toEqual({ text: '', materialIds: [] });
     expect(queries).toHaveLength(0);
@@ -52,7 +57,7 @@ describe('Neon API entry', () => {
     const queries: string[] = [];
     const pool = { query: async (sql: string) => { queries.push(sql); return { rows: [], rowCount: 0 }; } } as unknown as Pool;
 
-    const context = await getStudyMaterialContext(pool, [], '0e7f0b10-dc65-49ae-bcd8-d6545295f38b');
+    const context = await getStudyMaterialContext(pool, fixtureProfileId, [], '0e7f0b10-dc65-49ae-bcd8-d6545295f38b');
 
     expect(context).toEqual({ text: '', materialIds: [] });
     expect(queries).toHaveLength(1);
@@ -67,12 +72,25 @@ describe('Neon API entry', () => {
     expect(await response.json()).toEqual({ ok: true, service: 'studynous-api' });
   });
 
-  it('serves app routes without a session and reports only missing database configuration', async () => {
-    const app = createApiApp();
-    const response = await app.request('/api/bootstrap');
+  it('rejects a spoofed profile header when no verified identity is supplied', async () => {
+    const app = createRawApiApp({ resolveProfileId: () => null });
+    const response = await app.request('/api/bootstrap', { headers: { 'x-studynous-profile-id': fixtureProfileId } });
 
-    expect(response.status).toBe(503);
-    expect(await response.json()).toMatchObject({ error: { code: 'DATABASE_UNAVAILABLE' } });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: { code: 'AUTH_REQUIRED' } });
+  });
+
+  it('uses only the verified identity when a request supplies a different profile header', async () => {
+    const verifiedProfileId = '7c4ad68f-145d-43db-9959-9ef3e0f16bc7';
+    const spoofedProfileId = '0e7f0b10-dc65-49ae-bcd8-d6545295f38b';
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const pool = { query: async (sql: string, params?: unknown[]) => { calls.push({ sql, params }); return { rows: [], rowCount: 0 }; } } as unknown as Pool;
+    const app = createRawApiApp({ pool, resolveProfileId: () => verifiedProfileId });
+    const response = await app.request('/api/bootstrap', { headers: { 'x-studynous-profile-id': spoofedProfileId } });
+
+    expect(response.status).toBe(200);
+    expect(calls.some(({ sql, params }) => sql.includes('FROM materials WHERE owner_profile_id = $1') && params?.[0] === verifiedProfileId)).toBe(true);
+    expect(calls.every(({ params }) => !params?.includes(spoofedProfileId))).toBe(true);
   });
 
   it('rejects a goal deadline beyond the end of next year at the API boundary', async () => {
@@ -219,7 +237,7 @@ describe('Neon API entry', () => {
     expect(response.status).toBe(200);
     expect(updateIndex).toBeGreaterThan(-1);
     expect(bootstrapSessionsIndex).toBeGreaterThan(updateIndex);
-    expect(statements[updateIndex].params).toEqual([[staleId], '2026-09-29T12:00:00.000Z', '2026-09-29T00:00:00.000Z']);
+    expect(statements[updateIndex].params).toEqual([[staleId], '2026-09-29T12:00:00.000Z', '2026-09-29T00:00:00.000Z', profileId]);
   });
 
   it('deletes a study session through its resource route', async () => {
@@ -645,18 +663,20 @@ describe('Neon API entry', () => {
     expect(generationRequests.at(-1)?.prompt).toContain('Water moves toward the side with a higher solute concentration.');
     expect(statements[0].sql).toContain('qs.owner_profile_id = $3');
     expect(statements[0].params).toEqual([quizId, questionId, profileId]);
-    expect(statements.some((entry) => entry.sql.startsWith('UPDATE quiz_questions SET hint'))).toBe(true);
+    const hintUpdate = statements.find((entry) => entry.sql.startsWith('UPDATE quiz_questions q SET hint'));
+    expect(hintUpdate?.params).toEqual([quizId, questionId, expect.any(String), profileId]);
   });
 
   it('grades quiz answers on the server and feeds the result into mastery and activity', async () => {
     const quizId = 'd81ad10e-81e0-4d45-9b81-65f3c716d23c';
+    const profileId = fixtureProfileId;
     const questionId = '5644da60-50be-43de-9840-37fcd6e4052a';
     const topicId = 'a69c7059-a13e-4e14-b801-b2699115091b';
     const goalId = '0e7f0b10-dc65-49ae-bcd8-d6545295f38b';
-    const statements: string[] = [];
+    const statements: Array<{ sql: string; params?: unknown[] }> = [];
     const client = {
-      query: async (sql: string) => {
-        statements.push(sql);
+      query: async (sql: string, params?: unknown[]) => {
+        statements.push({ sql, params });
         if (sql.includes('FROM quiz_questions') && sql.includes('FOR UPDATE')) {
           return { rows: [{ id: questionId, topicId, options: ['A', 'B', 'C', 'D'], correctIndex: 1, hint: 'Consider water movement.', explanation: 'Osmosis is water moving across a selectively permeable membrane.' }], rowCount: 1 };
         }
@@ -686,10 +706,13 @@ describe('Neon API entry', () => {
     expect(response.status).toBe(200);
     expect(result.attempt).toMatchObject({ score: 1, total: 1 });
     expect(result.feedback[0]).toMatchObject({ correct: true, explanation: expect.any(String) });
-    expect(statements.some((sql) => sql.startsWith('UPDATE topics SET mastery'))).toBe(true);
-    expect(statements.some((sql) => sql.includes("UPDATE study_sessions SET scheduled_at"))).toBe(true);
-    expect(statements.some((sql) => sql.includes('INSERT INTO study_sessions'))).toBe(false);
-    expect(statements.some((sql) => sql.includes("'quiz_completed'"))).toBe(true);
+    const questionRead = statements.find(({ sql }) => sql.includes('FROM quiz_questions q JOIN quiz_sets qs'));
+    expect(questionRead?.params).toEqual([quizId, profileId]);
+    expect(questionRead?.sql).toContain('qs.owner_profile_id = $2');
+    expect(statements.some(({ sql }) => sql.startsWith('UPDATE topics SET mastery'))).toBe(true);
+    expect(statements.some(({ sql }) => sql.includes("UPDATE study_sessions SET scheduled_at"))).toBe(true);
+    expect(statements.some(({ sql }) => sql.includes('INSERT INTO study_sessions'))).toBe(false);
+    expect(statements.some(({ sql }) => sql.includes("'quiz_completed'"))).toBe(true);
   });
 
   it('returns a complete public material record without its private storage key after processing', async () => {
@@ -720,7 +743,7 @@ describe('Neon API entry', () => {
     const client = {
       query: async (sql: string) => {
         statements.push(sql);
-        if (sql.includes("SELECT id FROM focus_sessions WHERE status IN ('running','paused')")) return { rows: [{ id: 'active-focus' }], rowCount: 1 };
+        if (sql.includes("SELECT id FROM focus_sessions WHERE owner_profile_id = $1 AND status IN ('running','paused')")) return { rows: [{ id: 'active-focus' }], rowCount: 1 };
         if (sql.includes('INSERT INTO focus_sessions')) return { rows: [focusSession], rowCount: 1 };
         return { rows: [], rowCount: 0 };
       },
@@ -838,7 +861,7 @@ describe('Neon API entry', () => {
         if (sql.includes('FROM study_sessions WHERE id')) return { rows: [{ id: 'session', status: 'in_progress', estimatedMinutes: 42 }], rowCount: 1 };
         if (sql.includes('INSERT INTO focus_sessions')) {
           insertedValues.push(values);
-          return { rows: [{ id: 'focus', studySessionId: 'session', startedAt: '2026-09-25T10:00:00.000Z', plannedSeconds: values[2], focusedSeconds: 0, status: 'running' }], rowCount: 1 };
+          return { rows: [{ id: 'focus', studySessionId: 'session', startedAt: '2026-09-25T10:00:00.000Z', plannedSeconds: values[4], focusedSeconds: 0, status: 'running' }], rowCount: 1 };
         }
         return { rows: [], rowCount: 0 };
       },
@@ -853,7 +876,7 @@ describe('Neon API entry', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(insertedValues[0]?.[3]).toBe(32 * 60 + 14);
+    expect(insertedValues[0]?.[4]).toBe(32 * 60 + 14);
   });
 
   it('starts a still-planned study session when the student explicitly starts its focus timer', async () => {
@@ -864,7 +887,7 @@ describe('Neon API entry', () => {
       query: async (sql: string) => {
         statements.push(sql);
         if (sql.includes('SELECT id, status FROM study_sessions WHERE id')) return { rows: [{ id: sessionId, status: 'planned' }], rowCount: 1 };
-        if (sql.includes("SELECT id FROM focus_sessions WHERE status IN ('running','paused')")) return { rows: [], rowCount: 0 };
+        if (sql.includes("SELECT id FROM focus_sessions WHERE owner_profile_id = $1 AND status IN ('running','paused')")) return { rows: [], rowCount: 0 };
         if (sql.startsWith("UPDATE study_sessions SET status = 'in_progress'")) return { rows: [{ id: sessionId }], rowCount: 1 };
         if (sql.includes('INSERT INTO focus_sessions')) return { rows: [{ id: 'focus-id', studySessionId: sessionId, planStepId: null, plannedSeconds: 4200, focusedSeconds: 0, status: 'running' }], rowCount: 1 };
         return { rows: [], rowCount: 0 };
@@ -893,7 +916,7 @@ describe('Neon API entry', () => {
       query: async (sql: string, values: unknown[] = []) => {
         calls.push({ sql, values });
         if (sql.includes('FROM study_plan_steps ps JOIN study_goals')) return { rows: [{ id: stepId, sourceSessionId: 'session-id', title: 'Review cell transport', estimatedMinutes: 30, status: 'in_progress' }], rowCount: 1 };
-        if (sql.includes('INSERT INTO focus_sessions')) return { rows: [{ id: 'focus-id', studySessionId: null, planStepId: stepId, plannedSeconds: values[3], focusedSeconds: 0, status: 'running' }], rowCount: 1 };
+        if (sql.includes('INSERT INTO focus_sessions')) return { rows: [{ id: 'focus-id', studySessionId: null, planStepId: stepId, plannedSeconds: values[4], focusedSeconds: 0, status: 'running' }], rowCount: 1 };
         return { rows: [], rowCount: 0 };
       },
       release: () => undefined,
@@ -910,8 +933,8 @@ describe('Neon API entry', () => {
     expect(response.status).toBe(201);
     expect(payload.focusSession).toMatchObject({ planStepId: stepId, planStepTitle: 'Review cell transport' });
     const insert = calls.find(({ sql }) => sql.includes('INSERT INTO focus_sessions'));
-    expect(insert?.values[0]).toBeNull();
-    expect(insert?.values[1]).toBe(stepId);
+    expect(insert?.values[1]).toBeNull();
+    expect(insert?.values[2]).toBe(stepId);
     expect(calls.some(({ sql }) => /INSERT INTO study_sessions|UPDATE study_sessions|INSERT INTO calendar/i.test(sql))).toBe(false);
   });
 });

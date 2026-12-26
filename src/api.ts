@@ -1,4 +1,4 @@
-import { getStudyProfileId, studyProfileIdHeader } from './profile';
+import { getManagedAuthToken } from './auth';
 import { cleanUiTextTree } from './ui-text';
 
 const deployedApiUrl = 'https://br-small-poetry-b1oqa26z-api.compute.c-5.eu-central-1.aws.neon.tech';
@@ -20,7 +20,7 @@ export class StudyNousApi {
     private readonly baseUrl: string,
     private readonly fetcher: Fetcher = (input, init) => globalThis.fetch(input, init),
     functionUrls: ApiFunctionUrls = {},
-    private readonly profileIdProvider?: () => string | null,
+    private readonly authTokenProvider?: () => Promise<string | null>,
   ) {
     this.functionUrls = functionUrls;
   }
@@ -64,8 +64,14 @@ export class StudyNousApi {
   private async request<T>(path: string, init: RequestInit): Promise<T> {
     const headers = new Headers(init.headers);
     if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-    const profileId = this.profileIdProvider ? this.profileIdProvider() : this.getBrowserProfileId();
-    if (profileId && !headers.has(studyProfileIdHeader)) headers.set(studyProfileIdHeader, profileId);
+    if (this.authTokenProvider) {
+      const token = await this.authTokenProvider();
+      if (!token) {
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event('studynous:auth-required'));
+        throw new ApiClientError('AUTH_REQUIRED', 'Sign in to continue.', 401);
+      }
+      headers.set('Authorization', `Bearer ${token}`);
+    }
     const featureUrl = this.functionUrlFor(path)?.replace(/\/$/, '');
     const response = await this.fetcher(`${featureUrl ?? this.baseUrl}${path}`, { ...init, headers });
     if (featureUrl && featureUrl !== this.baseUrl) {
@@ -111,14 +117,6 @@ export class StudyNousApi {
     return undefined;
   }
 
-  private getBrowserProfileId() {
-    try {
-      return typeof window === 'undefined' ? null : getStudyProfileId(window.localStorage);
-    } catch {
-      return null;
-    }
-  }
-
   private deployedFunctionUrlFor(path: string) {
     const slug = this.functionSlugFor(path);
     return slug ? this.baseUrl.replace('-api.', `-${slug}.`) : undefined;
@@ -134,6 +132,7 @@ export class StudyNousApi {
     }
     if (!response.ok) {
       const error = (payload as { error?: { code?: string; message?: string } })?.error;
+      if (error?.code === 'AUTH_REQUIRED' && typeof window !== 'undefined') window.dispatchEvent(new Event('studynous:auth-required'));
       throw new ApiClientError(error?.code ?? 'REQUEST_FAILED', error?.message ?? 'The request could not be completed.', response.status);
     }
     return payload as T;
@@ -259,4 +258,4 @@ export const api = new StudyNousApi(baseUrl, undefined, {
   quiz: import.meta.env.VITE_STUDYNOUS_QUIZ_URL || deployedApiUrl.replace('-api.', '-quiz.'),
   flashcards: import.meta.env.VITE_STUDYNOUS_FLASHCARDS_URL || deployedApiUrl.replace('-api.', '-flashcards.'),
   calendar: import.meta.env.VITE_STUDYNOUS_CALENDAR_URL || deployedApiUrl.replace('-api.', '-calendar.'),
-});
+}, getManagedAuthToken);

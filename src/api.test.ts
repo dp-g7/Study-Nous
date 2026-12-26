@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StudyNousApi, type Fetcher } from './api';
-import { studyProfileIdHeader } from './profile';
 
 describe('StudyNous API client', () => {
   it('calls the default browser fetch with the global receiver', async () => {
@@ -39,14 +38,16 @@ describe('StudyNous API client', () => {
     expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Authorization')).toBe(false);
   });
 
-  it('attaches the stable local profile ID to API requests', async () => {
-    const profileId = '0e7f0b10-dc65-49ae-bcd8-d6545295f38b';
+  it('attaches the verified account bearer token to API requests', async () => {
+    const token = 'signed-in-account-token';
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json({ ok: true }));
-    const client = new StudyNousApi('https://api.test', fetchMock, {}, () => profileId);
+    const client = new StudyNousApi('https://api.test', fetchMock, {}, async () => token);
 
     await client.get('/api/calendar');
 
-    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get(studyProfileIdHeader)).toBe(profileId);
+    const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
+    expect(headers.get('Authorization')).toBe(`Bearer ${token}`);
+    expect(headers.has('X-StudyNous-Profile-ID')).toBe(false);
   });
 
   it('routes each feature to its dedicated Neon Function', async () => {

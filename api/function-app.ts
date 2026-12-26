@@ -1,6 +1,7 @@
 import { attachDatabasePool } from '@neon/functions';
 import { Pool } from 'pg';
 import { createApiApp, type ApiOptions } from './app';
+import { resolveManagedAuthProfileId } from './identity';
 
 export type ApiFunctionScope = NonNullable<ApiOptions['routeScope']>;
 
@@ -15,5 +16,7 @@ export function createFunctionApp(routeScope: ApiFunctionScope) {
     geminiModel: process.env.GEMINI_MODEL,
     pool,
     routeScope,
+    resolveProfileId: resolveManagedAuthProfileId,
+    allowedOrigins: (process.env.STUDYNOUS_ALLOWED_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean),
   });
 }

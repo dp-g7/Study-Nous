@@ -15,6 +15,8 @@ import { FocusSoundPlayer, focusSoundOptions } from './focus-sound';
 import { resetRouteScroll } from './route-scroll';
 import { canGoBackInBrowser, resolveRouteHistoryEntry, type StudyNousHistoryState } from './navigation-history';
 import { GenerationError, GenerationFeedback } from './generation-feedback';
+import { authClient } from './auth';
+import { AuthScreen } from './auth-screen';
 import { RecallCard } from './recall-card';
 import { cleanUiText } from './ui-text';
 import { FocusCompletionModal, ReadyToFocusModal } from './focus-timer-modals';
@@ -323,10 +325,12 @@ function Dock({ route, go, avatarSrc }: { route: Route; go: (r: Route) => void; 
  </button>)}</nav>;
 }
 
-function ProfileIdentityPanel({ identity, onAvatarChange, onNameSave, onClose }: {
+function ProfileIdentityPanel({ identity, accountEmail, onAvatarChange, onNameSave, onSignOut, onClose }: {
  identity: ProfileIdentity;
+ accountEmail: string;
  onAvatarChange: (id: ProfileAvatarId) => void;
  onNameSave: (name: string) => void;
+ onSignOut: () => void;
  onClose: () => void;
 }) {
  const [name, setName] = useState(identity.displayName);
@@ -371,6 +375,7 @@ function ProfileIdentityPanel({ identity, onAvatarChange, onNameSave, onClose }:
     <small id="profile-name-note">This is how StudyNous will greet you.</small>
     <button className="profile-identity-save" type="submit" disabled={!canUseName}>{!canUseName ? 'Enter your name' : nameChanged ? 'Save changes' : 'Done'}{canUseName && nameChanged && <ArrowRight size={16}/>}</button>
    </form>
+   <div className="profile-account-session"><span>Signed in as</span><strong>{accountEmail}</strong><button type="button" onClick={onSignOut}>Sign out</button></div>
   </motion.section>
  </motion.div>, document.body);
 }
@@ -2088,6 +2093,36 @@ function explainAccessError(error: unknown) {
 }
 
 export default function App() {
+ const [authReady, setAuthReady] = useState(false);
+ const [accountEmail, setAccountEmail] = useState('');
+ const refreshAuth = useCallback(async () => {
+  if (!authClient) { setAccountEmail(''); setAuthReady(true); return; }
+  try {
+   const result = await authClient.getSession();
+   if (result.error) throw new Error(result.error.message);
+   if (result.data?.session?.token && result.data?.user?.email) setAccountEmail(result.data.user.email);
+   else setAccountEmail('');
+  } catch {
+   setAccountEmail('');
+  } finally {
+   setAuthReady(true);
+  }
+ }, []);
+ useEffect(() => { void refreshAuth(); }, [refreshAuth]);
+ useEffect(() => {
+  const requireSignIn = () => setAccountEmail('');
+  window.addEventListener('studynous:auth-required', requireSignIn);
+  return () => window.removeEventListener('studynous:auth-required', requireSignIn);
+ }, []);
+ const signOut = useCallback(async () => {
+  try { await authClient?.signOut(); setAccountEmail(''); } catch { /* Keep the signed-in app visible until the server confirms sign-out. */ }
+ }, []);
+ if (!authReady) return <main className="study-auth-loading" role="status">Opening your private study space…</main>;
+ if (!accountEmail) return <AuthScreen onSignedIn={refreshAuth}/>;
+ return <StudyNousApp accountEmail={accountEmail} onSignOut={() => void signOut()}/>;
+}
+
+function StudyNousApp({ accountEmail, onSignOut }: { accountEmail: string; onSignOut: () => void }) {
  const [appData, setAppData] = useState<AppBootstrap|null>(null);
  const [profileIdentity, setProfileIdentity] = useState<ProfileIdentity>(() => readProfileIdentity());
  const [profileIdentityOpen, setProfileIdentityOpen] = useState(false);
@@ -2526,5 +2561,5 @@ export default function App() {
  const focusPromptTitle = focusPromptSession?.planStepTitle ?? focusPromptSession?.title ?? 'Study session';
  const focusPromptMinutes = focusPromptSession?.planStepEstimatedMinutes ?? focusPrompt?.defaultMinutes ?? 25;
  const immersiveStudyTool = route === 'session' || route === 'cards' || route === 'quiz' || route === 'study-choice';
- return <div className={`app route-${route}`}><div className="ambient ambient-a"/><div className="ambient ambient-b"/>{!immersiveStudyTool && <Topbar identity={profileIdentity} onOpenIdentity={openProfileIdentity}/>}<AnimatePresence mode="wait">{<div className="route-view" key={route}>{screen}</div>}</AnimatePresence>{route !== 'study-choice' && <Dock route={route} go={go} avatarSrc={avatarSourceFor(profileIdentity.avatarId)}/>}<AnimatePresence>{profileIdentityOpen && <ProfileIdentityPanel identity={profileIdentity} onAvatarChange={updateProfileAvatar} onNameSave={saveProfileName} onClose={closeProfileIdentity}/>}</AnimatePresence><AnimatePresence>{focusPrompt?.stage === 'open' && focusPromptSession && <ReadyToFocusModal title={focusPromptTitle} subject={focusPromptGoal?.subject || 'Study session'} defaultMinutes={focusPromptMinutes} error={focusError} onStart={startFocusFromPrompt} onNotNow={dismissFocusPrompt}/>}{focusCompletionOpen && <FocusCompletionModal minutes={focusCompletedMinutes} error={focusCompletionError} saving={focusCompletionSaving} onFinishSession={() => void finishStudySession()} onKeepStudying={keepStudying}/>}{studyBreak && <StudyBreakExperience value={studyBreak} manualCount={manualBreakCounts[studyBreak.sessionKey] ?? 0} manualLimit={studyBreak.manualLimit ?? manualBreakLimit} error={breakError} onStartManual={startManualBreak} onStartAutomatic={startAutomaticBreak} onContinueAutomatic={() => void continueAfterBreak()} onRequestEnd={endBreakWithConfirmation} onConfirmReturn={() => continueAfterBreak()} onKeepResting={keepRestingOrCloseBreak}/>}</AnimatePresence></div>;
+ return <div className={`app route-${route}`}><div className="ambient ambient-a"/><div className="ambient ambient-b"/>{!immersiveStudyTool && <Topbar identity={profileIdentity} onOpenIdentity={openProfileIdentity}/>}<AnimatePresence mode="wait">{<div className="route-view" key={route}>{screen}</div>}</AnimatePresence>{route !== 'study-choice' && <Dock route={route} go={go} avatarSrc={avatarSourceFor(profileIdentity.avatarId)}/>}<AnimatePresence>{profileIdentityOpen && <ProfileIdentityPanel identity={profileIdentity} accountEmail={accountEmail} onAvatarChange={updateProfileAvatar} onNameSave={saveProfileName} onSignOut={onSignOut} onClose={closeProfileIdentity}/>}</AnimatePresence><AnimatePresence>{focusPrompt?.stage === 'open' && focusPromptSession && <ReadyToFocusModal title={focusPromptTitle} subject={focusPromptGoal?.subject || 'Study session'} defaultMinutes={focusPromptMinutes} error={focusError} onStart={startFocusFromPrompt} onNotNow={dismissFocusPrompt}/>}{focusCompletionOpen && <FocusCompletionModal minutes={focusCompletedMinutes} error={focusCompletionError} saving={focusCompletionSaving} onFinishSession={() => void finishStudySession()} onKeepStudying={keepStudying}/>}{studyBreak && <StudyBreakExperience value={studyBreak} manualCount={manualBreakCounts[studyBreak.sessionKey] ?? 0} manualLimit={studyBreak.manualLimit ?? manualBreakLimit} error={breakError} onStartManual={startManualBreak} onStartAutomatic={startAutomaticBreak} onContinueAutomatic={() => void continueAfterBreak()} onRequestEnd={endBreakWithConfirmation} onConfirmReturn={() => continueAfterBreak()} onKeepResting={keepRestingOrCloseBreak}/>}</AnimatePresence></div>;
 }

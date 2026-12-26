@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pool } from 'pg';
-import { createApiApp } from './app';
+import { createApiApp as createRawApiApp, type ApiOptions } from './app';
 import { StudyNousApi, type Fetcher, type StudySessionRecord } from '../src/api';
 import { studySessionDestination } from '../src/study-data';
 
@@ -13,6 +13,9 @@ const secondPlanSessionId = '7644da60-50be-43de-9840-37fcd6e4052a';
 const quizId = '2c4ad68f-145d-43db-9959-9ef3e0f16bc7';
 const deckId = '3c4ad68f-145d-43db-9959-9ef3e0f16bc7';
 const row = (rows: any[] = []) => ({ rows, rowCount: rows.length });
+function createApiApp(options: ApiOptions = {}) {
+  return createRawApiApp({ ...options, resolveProfileId: options.resolveProfileId ?? (() => profileId) });
+}
 
 const analysis = {
   title: 'Cell Transport Notes', summary: 'Notes about cell membranes and osmosis.', extractedText: '',
@@ -46,8 +49,8 @@ function makeWorkflow() {
     }
     if (sql.startsWith('INSERT INTO study_goals')) return row([goal]);
     if (sql.startsWith('INSERT INTO goal_materials')) return row();
-    if (sql.startsWith('INSERT INTO topics (goal_id, material_id, title, summary, mastery')) {
-      return row([{ id: 'topic-plan', goalId, materialId, title: params[2], summary: params[3], mastery: 0.5, attempts: 0, nextReviewAt: null }]);
+    if (sql.startsWith('INSERT INTO topics (owner_profile_id, goal_id, material_id, title, summary, mastery')) {
+      return row([{ id: 'topic-plan', goalId, materialId, title: params[3], summary: params[4], mastery: 0.5, attempts: 0, nextReviewAt: null }]);
     }
     if (sql.startsWith('INSERT INTO study_sessions (owner_profile_id, goal_id')) {
       const sessionId = planSessionCount === 0 ? planSessionId : secondPlanSessionId;
@@ -57,8 +60,8 @@ function makeWorkflow() {
       return row([session]);
     }
     if (sql.startsWith('INSERT INTO study_plan_steps')) return row([{ id: `plan-step-${params[2]}`, title: params[3], estimatedMinutes: params[5] }]);
-    if (sql.startsWith('SELECT id FROM topics WHERE lower(title)')) return row();
-    if (sql.startsWith('INSERT INTO topics (goal_id, material_id, title, summary)')) return row([{ id: 'topic-generated-' + String(params[2]).replaceAll(' ', '-') }]);
+    if (sql.startsWith('SELECT id FROM topics WHERE owner_profile_id')) return row();
+    if (sql.startsWith('INSERT INTO topics (owner_profile_id, goal_id, material_id, title, summary)')) return row([{ id: 'topic-generated-' + String(params[3]).replaceAll(' ', '-') }]);
     if (sql.startsWith('INSERT INTO quiz_sets')) {
       const quiz = { id: quizId, goalId: params[2], materialId: params[3], studySessionId: params[1], title: params[4], createdAt: '2026-09-29T10:05:00.000Z' };
       quizzes.set(quizId, quiz);
@@ -91,7 +94,7 @@ function makeWorkflow() {
       if (sql.startsWith('INSERT INTO materials (owner_profile_id')) return row([material]);
       if (sql.startsWith('SELECT id, title, summary, original_name')) return row([material]);
       if (sql.includes('FROM materials WHERE id = ANY($1::uuid[])')) return row([readyMaterial]);
-      if (sql.includes('FROM topics t WHERE t.material_id = ANY')) return row();
+      if (sql.includes('FROM topics t WHERE t.owner_profile_id')) return row();
       if (sql.includes('FROM study_sessions WHERE id = $1')) return row(sessions.has(String(params?.[0])) ? [sessions.get(String(params?.[0]))] : []);
       if (sql.startsWith('INSERT INTO study_sessions (owner_profile_id, is_manual_calendar_event')) {
         manualEventInsertCount += 1;
@@ -104,13 +107,13 @@ function makeWorkflow() {
       if (sql.includes('FROM study_goals WHERE status = $1')) return row([goal]);
       if (sql.includes('FROM materials WHERE owner_profile_id IS NULL')) return row([readyMaterial]);
       if (sql.includes('scheduled_at >= now() - interval')) return row([...sessions.values()]);
-      if (sql.includes('FROM topics t WHERE (t.goal_id IN')) return row();
+      if (sql.includes('FROM topics t WHERE t.owner_profile_id')) return row();
       if (sql.includes('FROM flashcard_decks d LEFT JOIN')) return row([...decks.values()].map((deck) => ({ ...deck, cardCount: cards.get(deck.id)?.length ?? 0, dueCount: 0 })));
       if (sql.includes('FROM sound_preferences')) return row([{ soundName: 'Soft blue', volume: 34 }]);
       if (sql.includes('FROM quiz_sets WHERE')) return row(quizzes.has(String(params?.[0])) ? [quizzes.get(String(params?.[0]))] : []);
-      if (sql.includes('FROM quiz_questions WHERE quiz_id')) return row(questions.get(String(params?.[0])) ?? []);
+      if (sql.includes('FROM quiz_questions q JOIN quiz_sets qs')) return row(questions.get(String(params?.[0])) ?? []);
       if (sql.includes('FROM flashcard_decks WHERE')) return row(decks.has(String(params?.[0])) ? [decks.get(String(params?.[0]))] : []);
-      if (sql.includes('FROM flashcards WHERE deck_id')) return row(cards.get(String(params?.[0])) ?? []);
+      if (sql.includes('FROM flashcards f JOIN flashcard_decks d ON d.id = f.deck_id WHERE f.deck_id')) return row(cards.get(String(params?.[0])) ?? []);
       return row();
     },
     connect: async () => ({ query: clientQuery, release: () => undefined }),
@@ -134,7 +137,7 @@ function makeWorkflow() {
     }
     return app.request(url.pathname + url.search, init);
   };
-  const api = new StudyNousApi('https://api.test', fetcher, {}, () => profileId);
+  const api = new StudyNousApi('https://api.test', fetcher, {});
   return { api, statements, generatedRequests, sessions, quizzes, decks, manualEventInsertCount: () => manualEventInsertCount, planSessionCount: () => planSessionCount };
 }
 

@@ -6,6 +6,7 @@ export {};
 
 declare global {
   interface ImportMetaEnv {
+    readonly VITE_NEON_AUTH_URL?: string;
     readonly VITE_STUDYNOUS_API_URL?: string;
     readonly VITE_STUDYNOUS_MATERIALS_URL?: string;
     readonly VITE_STUDYNOUS_PLANNER_URL?: string;
