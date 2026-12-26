@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Pool } from 'pg';
 import { createApiApp } from './app';
-import { StudyNousApi, type Fetcher } from '../src/api';
+import { StudyNousApi, type Fetcher, type StudySessionRecord } from '../src/api';
 import { studySessionDestination } from '../src/study-data';
 
 const profileId = '7c4ad68f-145d-43db-9959-9ef3e0f16bc7';
@@ -9,6 +9,7 @@ const materialId = 'a69c7059-a13e-4e14-b801-b2699115091b';
 const goalId = 'd81ad10e-81e0-4d45-9b81-65f3c716d23c';
 const manualSessionId = '0e7f0b10-145d-43db-9959-9ef3e0f16bc7';
 const planSessionId = '5644da60-50be-43de-9840-37fcd6e4052a';
+const secondPlanSessionId = '7644da60-50be-43de-9840-37fcd6e4052a';
 const quizId = '2c4ad68f-145d-43db-9959-9ef3e0f16bc7';
 const deckId = '3c4ad68f-145d-43db-9959-9ef3e0f16bc7';
 const row = (rows: any[] = []) => ({ rows, rowCount: rows.length });
@@ -49,12 +50,13 @@ function makeWorkflow() {
       return row([{ id: 'topic-plan', goalId, materialId, title: params[2], summary: params[3], mastery: 0.5, attempts: 0, nextReviewAt: null }]);
     }
     if (sql.startsWith('INSERT INTO study_sessions (owner_profile_id, goal_id')) {
+      const sessionId = planSessionCount === 0 ? planSessionId : secondPlanSessionId;
       planSessionCount += 1;
-      const session = { id: planSessionId, goalId, topicId: null, materialId: params[2], kind: 'learn', title: params[3], description: params[4], scheduledAt: `${params[5]}T12:00:00.000Z`, estimatedMinutes: params[6], status: 'planned', ownerProfileId: profileId };
-      sessions.set(planSessionId, session);
+      const session = { id: sessionId, goalId, topicId: params[2], materialId: params[3], kind: params[4], title: params[5], description: params[6], scheduledAt: `${params[7]}T12:00:00.000Z`, estimatedMinutes: params[8], status: 'planned', ownerProfileId: profileId };
+      sessions.set(sessionId, session);
       return row([session]);
     }
-    if (sql.startsWith('INSERT INTO study_plan_steps')) return row([{ id: 'plan-step-1', title: params[3], estimatedMinutes: params[4] }]);
+    if (sql.startsWith('INSERT INTO study_plan_steps')) return row([{ id: `plan-step-${params[2]}`, title: params[3], estimatedMinutes: params[5] }]);
     if (sql.startsWith('SELECT id FROM topics WHERE lower(title)')) return row();
     if (sql.startsWith('INSERT INTO topics (goal_id, material_id, title, summary)')) return row([{ id: 'topic-generated-' + String(params[2]).replaceAll(' ', '-') }]);
     if (sql.startsWith('INSERT INTO quiz_sets')) {
@@ -137,7 +139,7 @@ function makeWorkflow() {
 }
 
 describe('StudyNous core workflow', () => {
-  it('analyzes an uploaded image, creates one explicit study session, and keeps its topic map as context', async () => {
+  it('analyzes an uploaded image and creates an adaptive multi-step study route only after goal submission', async () => {
     const workflow = makeWorkflow();
     const uploaded = await workflow.api.uploadMaterial(new File([new Uint8Array([7, 14, 21])], 'cell-notes.png', { type: 'image/png' }));
     expect(uploaded.material.status).toBe('ready');
@@ -149,15 +151,19 @@ describe('StudyNous core workflow', () => {
     expect(Array.from(workflow.generatedRequests[0].attachment!.bytes)).toEqual([7, 14, 21]);
     expect(workflow.statements.find((entry) => entry.sql.startsWith('INSERT INTO materials (owner_profile_id'))?.params?.[0]).toBe(profileId);
 
-    const plan = await workflow.api.post<{ goal: { id: string }; sessions: Array<{ id: string; ownerProfileId: string; title: string; kind: string; estimatedMinutes: number; topicId: string | null; description: string }> }>('/api/goals', {
+    const plan = await workflow.api.post<{ goal: { id: string }; sessions: Array<{ id: string; ownerProfileId: string; title: string; kind: StudySessionRecord['kind']; estimatedMinutes: number; topicId: string | null; description: string }> }>('/api/goals', {
       title: 'Cell Biology', subject: 'Biology', objective: 'Understand membrane transport.', deadline: '2026-10-02', minutesPerDay: 30, materialIds: [materialId],
     });
     expect(plan.goal.id).toBe(goalId);
-    expect(plan.sessions).toHaveLength(1);
-    expect(plan.sessions[0]).toMatchObject({ title: 'Cell Biology', kind: 'learn', estimatedMinutes: 30, topicId: null });
-    expect(plan.sessions[0].description).toContain('Focus areas from the material: Cell membrane.');
+    expect(plan.sessions).toHaveLength(2);
+    expect(plan.sessions[0]).toMatchObject({ title: 'Learn: Cell membrane', kind: 'learn', estimatedMinutes: 15, topicId: 'topic-plan' });
+    expect(plan.sessions[1]).toMatchObject({ title: 'Review: Cell membrane', kind: 'review', estimatedMinutes: 15, topicId: 'topic-plan' });
+    expect(plan.sessions[0].description).toContain('Read your notes on Cell membrane');
+    expect(plan.sessions[1].description).toContain('flashcards');
+    expect(studySessionDestination(plan.sessions[0])).toBe('session');
+    expect(studySessionDestination(plan.sessions[1])).toBe('cards');
     expect(plan.sessions.every((session) => session.ownerProfileId === profileId)).toBe(true);
-    expect(workflow.planSessionCount()).toBe(1);
+    expect(workflow.planSessionCount()).toBe(2);
 
     const plannedSessionsBeforeManualEvent = workflow.planSessionCount();
     const aiRequestsBeforeManualEvent = workflow.generatedRequests.length;

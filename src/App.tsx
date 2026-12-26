@@ -15,6 +15,7 @@ import { FocusSoundPlayer, focusSoundOptions } from './focus-sound';
 import { resetRouteScroll } from './route-scroll';
 import { canGoBackInBrowser, resolveRouteHistoryEntry, type StudyNousHistoryState } from './navigation-history';
 import { GenerationError, GenerationFeedback } from './generation-feedback';
+import { RecallCard } from './recall-card';
 import { cleanUiText } from './ui-text';
 import { FocusCompletionModal, ReadyToFocusModal } from './focus-timer-modals';
 import { api, ApiClientError, type AppBootstrap, type FocusSessionRecord, type MaterialRecord, type PlanStepRecord, type StudyGoalRecord, type StudySessionRecord, type TopicRecord } from './api';
@@ -46,6 +47,7 @@ type StudyChatMode = 'socratic' | 'productive';
 type StudyChatEntry = { id: string; title: string; mode: StudyChatMode; studySessionId: string | null; updatedAt: string | number };
 const pendingStudyChatModeStorageKey = 'studynous:pending-chat-mode';
 const pendingSessionBrowserStorageKey = 'studynous:open-session-browser';
+const pendingSavedQuizStorageKey = 'studynous:open-saved-quiz';
 const studyThreadStorageKey = (mode: StudyChatMode, sessionId: string | null) => `studynous:thread:${sessionId ?? 'general'}:${mode}`;
 
 const studySessionStatusLabels: Record<StudySessionRecord['status'], string> = {
@@ -575,6 +577,7 @@ function SetupScreen({ go, goBack, onCreated, onPlanCreated }: { go: (r: Route) 
  <PrimaryButton className="time-continue" onClick={() => { if (includeDeadline && !deadlineInput.current?.reportValidity()) return; setStep(2); }}>Shape my session <ArrowRight/></PrimaryButton>
  </motion.section>}
  {step===2 && <motion.section key="ready" {...slideIn} className="setup-panel ready-panel ready-reference">
+ <img className="ready-input-collage" src="/collage-web/goal-keep-showing-up.png" alt="" aria-hidden="true" decoding="async"/>
  <div className="ready-copy"><h1>Your<br/>inputs are<br/><em>clear.</em></h1><span className="ready-title-mark" aria-hidden="true"/><p>{includeDeadline ? `StudyNous will keep your material and topic map together in one ${minutes}-minute session for ${subject.trim() || 'your subject'}, ahead of ${deadline}.` : `StudyNous will keep your material and topic map together in one flexible ${minutes}-minute session for ${subject.trim() || 'your subject'}.`}</p></div>
  <section className="ready-study-card" aria-label="Study time summary"><img className="ready-study-paper" src="/collage-web/torn-study-paper.png" alt="" aria-hidden="true"/><h2>STUDY TIME</h2><span className="ready-study-mark" aria-hidden="true"/><div className="ready-study-grid"><div><FileText/><b>{files.length}</b><small>Materials</small></div><div><Clock3/><b>{minutes}m</b><small>Total time</small></div><div className="goal-metric"><Target/><small>{goal}</small></div></div></section>
  <div className="ready-inline-action">{error && <p className="setup-error" role="alert">{error}</p>}<PrimaryButton disabled={saving} onClick={() => void createPlan()}>{saving ? 'Building your plan...' : 'Generate my plan'} <WandSparkles/></PrimaryButton><small className="ready-privacy"><LockKeyhole/> Materials stay private in your StudyNous library.</small></div>
@@ -1468,6 +1471,30 @@ function QuizWorkspaceScreen({ go, bootstrap, refresh, soundName, focusTimerLabe
  const [result, setResult] = useState<QuizResultData | null>(null);
  const [busy, setBusy] = useState(false);
  const [error, setError] = useState('');
+ const savedQuizOpening = useRef(false);
+ useEffect(() => {
+  let savedQuizId: string | null = null;
+  try {
+   savedQuizId = window.sessionStorage.getItem(pendingSavedQuizStorageKey);
+   if (savedQuizId) window.sessionStorage.removeItem(pendingSavedQuizStorageKey);
+  } catch { /* The Library still exposes the saved quiz if tab storage is unavailable. */ }
+  if (!savedQuizId) return;
+  savedQuizOpening.current = true;
+  setBusy(true);
+  setError('');
+  void api.get<{ quiz: { id: string; title: string }; questions: Question[] }>(`/api/quizzes/${encodeURIComponent(savedQuizId)}`)
+   .then(({ quiz, questions: savedQuestions }) => {
+    setQuizId(quiz.id);
+    setQuizTitle(quiz.title);
+    setQuestions(savedQuestions);
+    setIndex(0);
+    setAnswers({});
+    setHint('');
+    setResult(null);
+   })
+   .catch((cause) => setError(explainAccessError(cause)))
+   .finally(() => setBusy(false));
+ }, []);
  const selectedPlannedSession = bootstrap.sessions.find((session) => session.id === selectedStudySessionId);
  const materialIds = materialIdsForStudyTool(bootstrap.materials, selectedPlannedSession);
  const [manualMaterialId, setManualMaterialId] = useState('');
@@ -1489,7 +1516,7 @@ function QuizWorkspaceScreen({ go, bootstrap, refresh, soundName, focusTimerLabe
  };
  const autoStartedSession = useRef<string | null>(null);
  useEffect(() => {
- if (!autoStartSessionId || autoStartSessionId !== selectedStudySessionId || !sessionTopic || (selectedPlannedSession?.isManualCalendarEvent && !selectedPlannedSession.materialId) || autoStartedSession.current === autoStartSessionId) return;
+ if (savedQuizOpening.current || !autoStartSessionId || autoStartSessionId !== selectedStudySessionId || !sessionTopic || (selectedPlannedSession?.isManualCalendarEvent && !selectedPlannedSession.materialId) || autoStartedSession.current === autoStartSessionId) return;
  autoStartedSession.current = autoStartSessionId;
  onAutoStartConsumed(autoStartSessionId);
  void createQuiz(sessionTopic);
@@ -1588,7 +1615,16 @@ function CardsWorkspaceScreen({ go, bootstrap, refresh, soundName, focusTimerLab
  <CustomToolPrompt kind="flashcards" initialTopic={sessionTopic} onCreate={(topic) => void createCards(topic)} isGenerating={busy}/>
  {error && <GenerationError>{error}</GenerationError>}
  {busy && !deckCards.length ? <GenerationFeedback kind="flashcards" state="loading"/> : !deckCards.length ? <div className="flashcards-reference-shell cards-empty-state"><Brain/><h2>Create a deck from a topic or your materials</h2><p>Your cards are saved to the Library as soon as they are created.</p></div> : <>
-<GenerationFeedback kind="flashcards" state="success" count={deckCards.length}/><section className="flashcards-reference-shell"><p className="cards-reference-hint">Tap the card to flip.</p><div className="reference-deck-wrap"><img className="cards-paper-stack" src="/flashcard-paper-stack.png" alt="" aria-hidden="true"/><span className="cards-deck-count">{finished ? deckCards.length : index + 1} / {deckCards.length}</span>{finished ? <div className="cards-finish-message" role="status" aria-live="polite"><CheckCircle2 aria-hidden="true"/><span className="reference-kicker">Review complete</span><small>{remembered} cards marked remembered | deck saved: {deckTitle}</small><button type="button" onClick={() => go('library')}>Open Library <ArrowRight aria-hidden="true"/></button></div> : current ? <motion.button type="button" aria-label={flipped ? 'Hide flashcard answer' : 'Reveal flashcard answer'} className="reference-flashcard" onClick={() => setFlipped((value) => !value)} animate={{ rotateY: flipped ? 180 : 0 }} transition={{ type: 'spring', stiffness: 210, damping: 24 }}><div className="reference-card-face front"><span className="reference-kicker">Concept {index + 1}</span><Brain/><h2>{current.front}</h2><span className="cards-card-underline"/><small>Tap to reveal</small></div><div className="reference-card-face back"><span className="reference-kicker">The idea</span><Sparkles/><p className="cards-card-definition">{current.back}</p><small>Rate your recall below</small></div></motion.button> : null}</div></section>
+ <GenerationFeedback kind="flashcards" state="success" count={deckCards.length}/>
+ <section className="flashcards-reference-shell">
+  <p className="cards-reference-hint">Tap the card to flip.</p>
+  <div className="reference-deck-wrap">
+   <img className="cards-paper-stack" src="/flashcard-paper-stack.png" alt="" aria-hidden="true"/>
+   <span className="cards-deck-count">{finished ? deckCards.length : index + 1} / {deckCards.length}</span>
+   {finished ? <div className="cards-finish-message" role="status" aria-live="polite"><CheckCircle2 aria-hidden="true"/><span className="reference-kicker">Review complete</span><small>{remembered} cards marked remembered | deck saved: {deckTitle}</small><button type="button" onClick={() => go('library')}>Open Library <ArrowRight aria-hidden="true"/></button></div>
+    : current ? <RecallCard question={current.front} answer={current.back} revealed={flipped} number={index + 1} total={deckCards.length} onToggle={() => setFlipped((value) => !value)}/> : null}
+  </div>
+ </section>
  {!finished && <div className="cards-reference-controls flashcard-rating-controls"><button type="button" className="cards-previous" disabled={index === 0 || busy} onClick={() => { setIndex((value) => Math.max(0, value - 1)); setFlipped(false); }}>Previous</button>{!flipped ? <button type="button" className="cards-flip" onClick={() => setFlipped(true)}>Reveal <ArrowRight/></button> : <><button type="button" className="cards-previous" disabled={busy} onClick={() => void review('again')}>Again</button><button type="button" className="cards-previous" disabled={busy} onClick={() => void review('hard')}>Hard</button><button type="button" className="cards-flip" disabled={busy} onClick={() => void review('good')}>Good <ArrowRight/></button><button type="button" className="cards-flip" disabled={busy} onClick={() => void review('easy')}>Easy <Check/></button></>}</div>}
  <div className="cards-reference-progress" aria-label={`Flashcard ${finished ? deckCards.length : index + 1} of ${deckCards.length}`}><span><i style={{ width: `${((finished ? deckCards.length : index + 1) / deckCards.length) * 100}%` }}/></span><strong>{finished ? deckCards.length : index + 1} / {deckCards.length}</strong></div>
  </>}
@@ -1823,13 +1859,29 @@ function LegacyLibraryScreen({go}:{go:(r:Route)=>void}) {
 }
 
 function LibraryScreen({ go, bootstrap, refresh }: { go: (r: Route) => void; bootstrap: AppBootstrap; refresh: () => Promise<AppBootstrap> }) {
+ type SavedQuiz = { id: string; title: string; createdAt: string; questionCount: number; studySessionId: string | null };
  const [query, setQuery] = useState('');
  const [filter, setFilter] = useState<LibraryFilter>('all');
  const [busy, setBusy] = useState(false);
  const [error, setError] = useState('');
+ const [savedQuizzes, setSavedQuizzes] = useState<SavedQuiz[]>([]);
+ const [quizzesLoading, setQuizzesLoading] = useState(true);
+ const [quizError, setQuizError] = useState('');
  const inputRef = useRef<HTMLInputElement>(null);
+ useEffect(() => {
+  let active = true;
+  void api.get<{ quizzes: SavedQuiz[] }>('/api/quizzes')
+   .then(({ quizzes }) => { if (active) setSavedQuizzes(quizzes); })
+   .catch((cause) => { if (active) setQuizError(explainAccessError(cause)); })
+   .finally(() => { if (active) setQuizzesLoading(false); });
+  return () => { active = false; };
+ }, []);
  const filteredMaterials = filterLibraryMaterials(bootstrap.materials, query, filter);
- const filteredDecks = filter === 'notes' || filter === 'documents' ? [] : filterLibraryDecks(bootstrap.decks, query);
+ const filteredDecks = filter === 'notes' || filter === 'documents' || filter === 'quizzes' ? [] : filterLibraryDecks(bootstrap.decks, query);
+ const normalizedQuizQuery = query.trim().toLocaleLowerCase();
+ const filteredQuizzes = filter === 'all' || filter === 'quizzes'
+  ? savedQuizzes.filter((quiz) => !normalizedQuizQuery || quiz.title.toLocaleLowerCase().includes(normalizedQuizQuery))
+  : [];
  const uploadFiles = async (files: FileList | null) => {
  if (!files?.length) return;
  setBusy(true);
@@ -1861,13 +1913,22 @@ function LibraryScreen({ go, bootstrap, refresh }: { go: (r: Route) => void; boo
  setError(explainAccessError(cause));
  }
  };
+ const openSavedQuiz = (id: string) => {
+  try {
+   window.sessionStorage.setItem(pendingSavedQuizStorageKey, id);
+   go('quiz');
+  } catch {
+   setError('This browser could not open the saved quiz.');
+  }
+ };
  const categories: { id: LibraryFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'notes', label: 'Notes' },
   { id: 'documents', label: 'Documents' },
   { id: 'flashcards', label: 'Flashcards' },
+  { id: 'quizzes', label: 'Quizzes' },
  ];
- const hasResults = filteredMaterials.length + filteredDecks.length > 0;
+ const hasResults = filteredMaterials.length + filteredDecks.length + filteredQuizzes.length > 0;
  return <Page className="library-catalog-page">
  <header className="library-editorial">
   <h1>Library</h1>
@@ -1917,7 +1978,18 @@ function LibraryScreen({ go, bootstrap, refresh }: { go: (r: Route) => void; boo
    </motion.button>)}
   </div>
  </section>}
- {!hasResults && <div className="library-empty" role="status"><p>{query ? 'No results. Try another search.' : filter === 'flashcards' ? 'No flashcards yet.' : 'Your library is empty.'}</p>{query || filter !== 'all' ? <button type="button" onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</button> : <button type="button" onClick={() => inputRef.current?.click()}><Plus size={16}/> Add material</button>}</div>}
+ {filteredQuizzes.length > 0 && <section className="library-catalog-section" aria-labelledby="library-quizzes-title">
+  <div className="library-section-heading"><h2 id="library-quizzes-title">Quizzes</h2><span className="library-section-count">{filteredQuizzes.length}</span></div>
+  <div className="library-deck-collection library-quiz-collection">
+   {filteredQuizzes.map((quiz) => <motion.button type="button" key={quiz.id} className="library-deck-item library-quiz-item" aria-label={`Open saved quiz ${quiz.title}`} whileTap={{ scale: .99 }} onClick={() => openSavedQuiz(quiz.id)}>
+    <span className="library-deck-art quiz" aria-hidden="true"><Target size={22}/></span>
+    <span className="library-deck-copy"><strong>{cleanUiText(quiz.title)}</strong><small>{quiz.questionCount} questions | {new Date(quiz.createdAt).toLocaleDateString()}</small><span className="library-deck-link">Open quiz <ArrowRight size={15}/></span></span>
+   </motion.button>)}
+  </div>
+ </section>}
+ {quizzesLoading && !hasResults && <div className="library-empty" role="status"><p>Loading saved quizzes...</p></div>}
+ {filter === 'quizzes' && quizError && <p className="library-error" role="alert">{quizError}</p>}
+ {!hasResults && !quizzesLoading && !(filter === 'quizzes' && quizError) && <div className="library-empty" role="status"><p>{query ? 'No results. Try another search.' : filter === 'flashcards' ? 'No flashcards yet.' : filter === 'quizzes' ? 'No saved quizzes yet.' : 'Your library is empty.'}</p>{filter === 'quizzes' && !query ? <button type="button" onClick={() => go('quiz')}><Plus size={16}/> Create a quiz</button> : query || filter !== 'all' ? <button type="button" onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</button> : <button type="button" onClick={() => inputRef.current?.click()}><Plus size={16}/> Add material</button>}</div>}
  </Page>;
 }
 

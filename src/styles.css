@@ -2414,6 +2414,20 @@ body::-webkit-scrollbar { display:none; }
   width:54%;
 }
 
+.route-setup .ready-input-collage {
+  position:absolute;
+  top:52px;
+  right:0;
+  z-index:1;
+  display:block;
+  width:40%;
+  height:290px;
+  object-fit:contain;
+  object-position:top right;
+  pointer-events:none;
+  filter:drop-shadow(0 5px 7px rgba(39,47,45,.1));
+}
+
 .route-setup .ready-reference .ready-copy h1 {
   margin:0;
   font-size:clamp(58px,7vw,88px);
@@ -2523,6 +2537,7 @@ body::-webkit-scrollbar { display:none; }
   .app.route-setup:has(.ready-page) .ready-page .setup-shell { height:calc(100% - 46px); min-height:0; }
   .route-setup .ready-reference { min-height:0; height:100%; padding:38px 2px 186px; }
   .ready-copy { width:56%; }
+  .route-setup .ready-input-collage { top:38px; width:40%; height:160px; }
   .route-setup .ready-reference .ready-copy h1 { font-size:47px; line-height:.8; }
   .ready-title-mark { width:78px; margin:8px 0 16px 7px; border-top-width:2px; }
   .route-setup .ready-reference .ready-copy p { width:195px; font-size:13px; line-height:1.32; }
@@ -6426,8 +6441,8 @@ body:has(.app.route-study-choice) { overflow:hidden; }
 .app.route-library .library-catalog-tools { margin:0 0 12px; }
 .app.route-library .library-search-field { min-height:48px; border-radius:13px; }
 .app.route-library .library-search-field input { font-size:13px; }
-.app.route-library .library-category-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:0; overflow:visible; }
-.app.route-library .library-category-list button { min-height:42px; justify-content:center; padding:0 7px; color:#516b7e; border-radius:10px; font-size:11px; }
+.app.route-library .library-category-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; padding:0; overflow:visible; }
+.app.route-library .library-category-list button { min-width:0; min-height:42px; justify-content:center; padding:0 3px; color:#516b7e; border-radius:10px; font-size:10px; letter-spacing:-.015em; white-space:nowrap; }
 .app.route-library .library-category-list button.is-active { color:#183b57; background:#e2f1ef; border-color:rgba(44,139,157,.3); }
 .app.route-library .library-category-list button small { display:none; }
 .app.route-library .library-catalog-section { margin-top:23px; }
@@ -6472,8 +6487,8 @@ body:has(.app.route-study-choice) { overflow:hidden; }
   .app.route-library .library-catalog-page { padding-inline:15px; }
   .app.route-library .library-editorial h1 { font-size:33px; }
   .app.route-library .library-add-action { min-height:44px; padding-inline:11px; }
-  .app.route-library .library-category-list { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .app.route-library .library-category-list button { font-size:10px; }
+  .app.route-library .library-category-list { grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; }
+  .app.route-library .library-category-list button { font-size:9px; }
 }
 
 /* Quiz creation: pair the prompt with a tactile collage and a welcoming paper state. */
@@ -6599,6 +6614,67 @@ body:has(.app.route-study-choice) { overflow:hidden; }
 }
 @media (prefers-reduced-motion:reduce) {
   .app.route-quiz .quiz-studio-collage { animation:none; }
+}
+
+/* Quiz reading pass: use geometric text for long content and keep progress compact. */
+.app.route-quiz .quiz-tool-reference>.reference-progress {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title count" "steps steps";
+  align-items:center;
+  gap:7px 12px;
+  margin:2px 0 12px;
+}
+.app.route-quiz .quiz-tool-reference>.reference-progress>span {
+  grid-area:title;
+  min-width:0;
+  overflow:hidden;
+  color:#617b8a;
+  font:600 10px/1.25 var(--body);
+  letter-spacing:.045em;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.app.route-quiz .quiz-tool-reference>.reference-progress>div { grid-area:steps; width:100%; min-width:0; }
+.app.route-quiz .quiz-tool-reference>.reference-progress>strong { grid-area:count; white-space:nowrap; font:600 12px/1 var(--body); }
+.app.route-quiz .quiz-sheet-heading { min-height:77px; }
+.app.route-quiz .quiz-sheet-heading h2 { margin:3px 0 0; font-size:clamp(27px,3.2vw,35px); line-height:1; letter-spacing:-.02em; }
+.app.route-quiz .quiz-sheet-heading img { width:clamp(90px,13vw,116px); }
+.app.route-quiz .quiz-reference-card:not(.result-reference-card)>h1 {
+  max-width:100%;
+  margin:4px 0 9px;
+  color:#18344c;
+  font:500 clamp(18px,2vw,21px)/1.38 var(--body);
+  letter-spacing:-.018em;
+  word-spacing:normal;
+  text-wrap:pretty;
+}
+.app.route-quiz .quiz-reference-prompt { margin:0 0 12px; color:#647d8b; font:400 12px/1.45 var(--body); }
+.app.route-quiz .reference-answers { gap:8px; }
+.app.route-quiz .reference-answers button {
+  min-height:52px;
+  padding:9px 12px;
+  border-radius:10px;
+  color:#244154;
+  font:500 14px/1.35 var(--body);
+  letter-spacing:0;
+  box-shadow:0 2px 6px rgba(50,54,46,.045);
+  transform:none;
+}
+.app.route-quiz .reference-answers button:nth-child(odd),
+.app.route-quiz .reference-answers button:nth-child(even) { transform:none; }
+.app.route-quiz .reference-answers button>span { width:28px; height:28px; font:600 12px/1 var(--body); }
+@media (max-width:780px) {
+  .app.route-quiz .quiz-tool-reference>.reference-progress { gap:6px 10px; margin:1px 0 10px; }
+  .app.route-quiz .quiz-tool-reference>.reference-progress>span { font-size:9px; }
+  .app.route-quiz .quiz-sheet-heading { min-height:68px; }
+  .app.route-quiz .quiz-sheet-heading h2 { font-size:clamp(25px,6.8vw,31px); }
+  .app.route-quiz .quiz-sheet-heading img { top:-9px; right:-3px; width:clamp(82px,24vw,100px); }
+  .app.route-quiz .quiz-reference-card:not(.result-reference-card)>h1 { margin:2px 0 8px; font-size:clamp(17px,4.8vw,19px); line-height:1.38; }
+  .app.route-quiz .quiz-reference-prompt { margin-bottom:10px; font-size:12px; }
+  .app.route-quiz .reference-answers { gap:7px; }
+  .app.route-quiz .reference-answers button { min-height:48px; padding:8px 10px; font-size:14px; line-height:1.32; }
+  .app.route-quiz .reference-answers button>span { width:27px; height:27px; }
 }
 
 /* Library item types use their existing icons as the visual index. */
@@ -6789,4 +6865,66 @@ body:has(.app.route-study-choice) { overflow:hidden; }
   .app.route-progress .profile-topic-row { padding:10px; grid-template-columns:32px minmax(0,1fr); gap:8px; }
   .app.route-progress .profile-topic-icon { width:31px; height:31px; }
   .app.route-progress .profile-topic-status { max-width:88px; white-space:normal; text-align:center; }
+}
+
+/* Keep the paper stack and spring flip; clipping belongs on each face. */
+.app.route-cards .reference-flashcard.recall-paper-card {
+  overflow:visible;
+  transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;
+}
+.app.route-cards .recall-paper-card .reference-card-face {
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  align-items:center;
+  justify-items:center;
+  gap:12px;
+  padding:24px 20px;
+  min-height:0;
+  overflow:hidden;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  font-family:var(--body);
+}
+.app.route-cards .recall-paper-card .front { transform:rotateY(0deg) translateZ(.1px); }
+.app.route-cards .recall-paper-card .back { grid-template-rows:auto auto minmax(0,1fr) auto; transform:rotateY(180deg) translateZ(.1px); }
+.app.route-cards .recall-paper-card .reference-card-face .reference-kicker {
+  position:static;
+  inset:auto;
+  z-index:auto;
+  width:100%;
+  min-height:14px;
+  margin:0;
+  text-align:center;
+  font:600 10px/1.4 var(--body);
+  letter-spacing:.08em;
+}
+.app.route-cards .recall-paper-card .reference-card-face>svg { width:26px; height:26px; margin:0; }
+.app.route-cards .recall-paper-card .reference-card-face h2,
+.app.route-cards .recall-paper-card .reference-card-face p.cards-card-definition {
+  width:100%;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  margin:0;
+  padding:0 4px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  word-break:normal;
+  text-align:center;
+  color:#1c3851;
+  font:600 clamp(17px,4.8vw,23px)/1.45 var(--body);
+  letter-spacing:-.015em;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+}
+.app.route-cards .recall-paper-card .back p.cards-card-definition { font:500 clamp(15px,4.1vw,18px)/1.55 var(--body); letter-spacing:0; }
+.app.route-cards .recall-paper-card .cards-card-underline { height:3px; margin:0; }
+.app.route-cards .recall-paper-card .reference-card-face small { position:static; font:500 10px/1.4 var(--body); letter-spacing:.03em; }
+.app.route-cards .flashcard-rating-controls button { font-family:var(--body); font-weight:600; }
+@media (max-width:360px) {
+  .app.route-cards .recall-paper-card .reference-card-face { padding:20px 16px; gap:10px; }
 }

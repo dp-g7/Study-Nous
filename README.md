@@ -1,73 +1,60 @@
 # StudyNous
 
-## Live phone preview
+StudyNous is a responsive study workspace with AI-guided learning, material analysis, adaptive study planning, quizzes, flashcards, a focus timer, and a calendar.
 
-Run:
+## Product status
 
-```bash
-npm install
-npm run dev
-```
+The repository contains the web application and a Neon/Gemini backend implementation. It is currently a pre-revenue demo product, not a finished native App Store or Google Play release. The profile identity is stored in the browser and is not an authenticated account. Review the current release gates in [`docs/acquisition-readiness.md`](docs/acquisition-readiness.md) before describing the app as production-ready.
 
-Then open `http://localhost:5173/phone-preview.html`. React and CSS edits refresh automatically inside the portrait frame through Vite HMR.
+The StudyNous landing page is being prepared separately from this application repository.
 
-StudyNous is the student study-session workspace defined by Dionysis's product source of truth.
+## Architecture
 
-## Status
+- **Web client:** React, TypeScript, Vite, Framer Motion, and GSAP.
+- **API:** Hono endpoints deployed as Neon Functions, split by materials, planner, coach, quizzes, flashcards, and calendar.
+- **Database:** Neon Postgres. Schema changes live in `db/migrations/` and are applied in filename order.
+- **Material storage:** the private Neon Object Storage bucket named `uploads`; the API issues short-lived upload and download URLs.
+- **AI:** Google Gemini is called from Neon Functions. Its key must remain in server-side environment settings.
 
-Polished, responsive, semi-functional product prototype. It deliberately uses local behavior for AI and data surfaces so the complete UX can be judged before API/backend work begins.
+The browser sends a locally generated UUID in `X-StudyNous-Profile-ID`. This keeps the demo's records separated by browser profile, but it is not login or verified ownership. Do not use this as a security boundary for real student accounts or sensitive materials.
 
-## Visual system
+## Local development
 
-- Editorial composition built around one dominant action per screen instead of dashboard-card grids
-- Cormorant Garamond display typography paired with Manrope interface text
-- White, ice-blue and restrained cyan palette with dark navy text
-- Soft, low-contrast glass surfaces, proportional radii and intentionally varied panel geometry
-- Generous responsive whitespace and asymmetric hierarchy across desktop, tablet and mobile
-- Original Framer Motion and GSAP behavior preserved without timing or transition changes
+1. Install the locked dependencies with `npm ci`.
+2. Copy `.env.example` to `.env.local` and fill only the values needed for your local setup.
+3. Apply database migrations with `npm run db:migrate`. This command requires `DATABASE_URL_UNPOOLED`.
+4. Start the client with `npm run dev` and open `http://localhost:5173`.
 
-## Run it
+By default, the client can fall back to the configured StudyNous Neon Function URLs in `src/api.ts`. Set the `NEON_FUNCTION_*_BASE_URL` values in `.env.local` to point a development build at a development branch. Keep local writes away from production data.
 
-```bash
-npm install
-npm run dev
-```
+Neon Functions receive `DATABASE_URL` and private object-storage settings from Neon. Configure `GEMINI_API_KEY` as a secret for the Functions; never add it to a `VITE_*` variable or ship it in the client bundle.
 
-Production check:
+## Commands
 
 ```bash
-npm run build
+npm run dev          # local Vite client
+npm run build        # TypeScript checks and production client build
+npm test             # Vitest suite
+npm run db:migrate   # apply unapplied SQL migrations
 ```
 
-## Implemented product flows
+## Core flows
 
-- Adaptive dashboard with next-action hierarchy, weekly focus rhythm, revision prompts and progress
-- Three-step study-session setup: real file selection, time budget, goal, and generation handoff
-- AI-shaped study plan with timed blocks and an intentional retrieval sequence
-- Active session workspace with running timer, progress, material canvas and task completion
-- Guidance-first Socratic coach with prototype responses and prompt shortcuts
-- Interactive scored quiz with hints and completion feedback
-- Animated, flippable active-recall flashcards
-- Research-guided break modal with 5/7/10-minute choices
-- Personal study calendar with exams, sessions and spaced-revision prompts
-- Connected material library and learning-progress surfaces
-- Five controllable, locally generated filtered soundscapes with volume control
-- Responsive layouts, keyboard focus states, reduced-motion support and minimum touch targets
+- Upload and analyze PDFs, images, DOCX, text, and Markdown materials.
+- Create an adaptive, topic-specific study route from a student goal and material.
+- Use the selected study session in Socratic Coach, flashcards, and quizzes.
+- Track quiz attempts, flashcard recall, topic mastery, focus time, and review dates.
+- Browse saved materials, sessions, progress, and calendar work.
 
-## Product boundary
+## Repository map
 
-This phase intentionally does not connect an LLM, database, account system or cloud file storage. The UI, motion, user journeys and product behavior are ready for those integrations without requiring a redesign.
+- `src/` — React app, UI, client API, and product-state helpers.
+- `api/` — Hono API, Gemini integration, storage handling, validation, and server-side study workflows.
+- `db/migrations/` — ordered Postgres migrations.
+- `public/` — app visuals, motion assets, and interface artwork.
+- `tasks/` — project work plans and ongoing acceptance notes.
+- `output/` — demo materials generated for the recording workflow.
 
-## Source of truth
+## Release and buyer handover
 
-- Product behavior: Dionysis's seven-page handwritten product specification
-- Visual and motion behavior: [`docs/VISUAL_MOTION_SOURCE_OF_TRUTH.md`](docs/VISUAL_MOTION_SOURCE_OF_TRUTH.md)
-- Color direction: [`docs/COLOR_SOURCE_OF_TRUTH.md`](docs/COLOR_SOURCE_OF_TRUTH.md)
-
-## Local design skills
-
-- `framer-motion-animator`
-- `ui-ux-pro-max`
-- `gpt-taste`
-
-These skills are scoped to this project under `.agents/skills/`.
+The current release gates and evidence are in [`docs/acquisition-readiness.md`](docs/acquisition-readiness.md). A buyer-facing overview and transfer checklist are in [`output/acquisition/`](output/acquisition/). Keep the listing accurate about pre-revenue status, web-only delivery, browser-local profile identity, and any production state that has not been rechecked.

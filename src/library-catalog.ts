@@ -1,6 +1,6 @@
 import type { MaterialRecord } from './api';
 
-export type LibraryFilter = 'all' | 'notes' | 'documents' | 'flashcards';
+export type LibraryFilter = 'all' | 'notes' | 'documents' | 'flashcards' | 'quizzes';
 
 export type LibraryMaterialKind = 'image' | 'note' | 'document';
 
@@ -20,7 +20,7 @@ export function filterLibraryMaterials(
   query: string,
   filter: LibraryFilter,
 ): MaterialRecord[] {
-  if (filter === 'flashcards') return [];
+  if (filter === 'flashcards' || filter === 'quizzes') return [];
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
   return materials.filter((material) => {
