@@ -10,7 +10,7 @@
 - StudyNous is a React, TypeScript, and Vite web app with a Hono API deployed as Neon Functions, Neon Postgres, private object storage, and server-side Gemini calls.
 - The product contains material upload and analysis, goal-based study planning, session-scoped chat, quizzes, flashcards, focus timing, calendar, and progress/profile surfaces.
 - The profile identity is a browser-generated UUID sent in `X-StudyNous-Profile-ID`. There is no sign-up, login, verified identity, or account-level deletion flow. This identifier is a demo data partition, not an authentication or security boundary.
-- The API still permits rows with `owner_profile_id IS NULL` to be read alongside the active profile's rows, so data isolation remains incomplete. A guarded cleanup on 2026-12-26 removed 126 old production study sessions and 8 linked chat threads; 6 sessionless chat threads remain. The deployment itself has not been revalidated.
+- The API still permits rows with `owner_profile_id IS NULL` to be read alongside the active profile's rows, so data isolation remains incomplete. Aggregate-only production counts on 2026-12-26 found 34 ownerless materials, 10 goals, 1 flashcard deck, 1 quiz, and 6 sessionless chats. A guarded cleanup removed 126 old sessions and 8 linked chat threads. No content was read or removed from those remaining ownerless rows.
 - The repository has no Android or iOS wrapper, store package, or PWA installation manifest. List it as a web product/demo, not a published mobile app.
 - No repository-level `LICENSE` file was found. Confirm ownership and third-party license terms before offering an exclusive source/IP transfer.
 - The landing page, public demo URL, final recording, screenshots, current operating-cost figures, and production deployment verification are not part of this repository review.
@@ -19,8 +19,9 @@
 ## Local verification (2026-12-26)
 
 - `npm test`: 29 test files and 176 tests passed.
-- `npm run build -- --outDir tmp/acquisition-build`: TypeScript checks and production client build passed without overwriting the user's existing `dist/` edits.
-- Vite reports the generated JavaScript chunk is about 581 kB before gzip (about 180 kB gzipped), above its 500 kB warning threshold. This is a performance follow-up, not a failed build.
+- `npm run build`: TypeScript checks and production client build passed. The tracked `dist/` output was regenerated from the current source.
+- `npm audit`: 0 low, 0 moderate, 0 high, and 0 critical dependency vulnerabilities after compatible updates to Hono, Zod, Vite, Vitest, and their dependency graph.
+- Vite reports the generated JavaScript chunk is 571.31 kB before gzip (178.02 kB gzipped), above its 500 kB warning threshold. The build passes, but initial-load bundle size remains a performance follow-up.
 - No deployed health, material-upload, Gemini, or live-database checks were run for this review.
 
 ## Buyer listing claims

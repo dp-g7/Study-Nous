@@ -17,7 +17,7 @@ This is a web product and demo codebase. It is not currently represented as a pu
 - **AI:** Google Gemini called server-side; buyers provide their own key and model configuration.
 - **Local setup:** see the repository README and `.env.example`.
 
-On 2026-12-26, the local repository passed 29 test files / 176 tests and a production build. The build emitted a non-blocking warning for a roughly 581 kB JavaScript chunk (about 180 kB gzipped). The live deployment was not checked for this draft.
+On 2026-12-26, the local repository passed 29 test files / 176 tests, a production build, and `npm audit` with zero reported vulnerabilities. The build emitted a non-blocking warning for a 571.31 kB JavaScript chunk (178.02 kB gzipped). The live deployment was not checked for this draft.
 
 ## Expected buyer setup
 
@@ -28,7 +28,7 @@ A buyer should plan to provision their own repository/hosting setup, Neon projec
 - Pre-revenue; no revenue or active-user claim is made here.
 - No verified user login or account-level deletion flow.
 - Browser-generated profile IDs do not authenticate users.
-- The API can still read rows with no owner alongside a browser profile, so the current data model does not provide complete cross-profile isolation. A guarded production cleanup on 2026-12-26 removed 126 old sessions and 8 linked chat threads; 6 sessionless chat threads remain.
+- The API can still read rows with no owner alongside a browser profile, so the current data model does not provide complete cross-profile isolation. Aggregate-only production counts found 34 ownerless materials, 10 goals, 1 flashcard deck, 1 quiz, and 6 sessionless chats. A guarded cleanup removed 126 old sessions and 8 linked chat threads; the remaining rows were preserved.
 - The database cleanup was verified by aggregate counts, but the deployed app and its remaining records have not been fully revalidated for this listing draft.
 - No native app-store package or published store listing.
 - The landing page, public demo link, final recording, current screenshots, and dated operating costs still need to be attached by the seller.
