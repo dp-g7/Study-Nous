@@ -17,6 +17,7 @@ import { canGoBackInBrowser, resolveRouteHistoryEntry, type StudyNousHistoryStat
 import { GenerationError, GenerationFeedback } from './generation-feedback';
 import { authClient } from './auth';
 import { AuthScreen } from './auth-screen';
+import { createAccountStorage, type AccountStorage } from './account-storage';
 import { RecallCard } from './recall-card';
 import { cleanUiText } from './ui-text';
 import { FocusCompletionModal, ReadyToFocusModal } from './focus-timer-modals';
@@ -36,6 +37,7 @@ import {
  getSavedFlashcardDecks,
  saveFlashcardDeck,
  selectSavedFlashcardDeck,
+ type FlashcardStorage,
  type SavedFlashcardDeck,
 } from './flashcards';
 
@@ -1555,9 +1557,9 @@ function QuizWorkspaceScreen({ go, bootstrap, refresh, soundName, focusTimerLabe
  </section></Page>;
 }
 
-function CardsWorkspaceScreen({ go, bootstrap, refresh, soundName, focusTimerLabel, timerCanFinish, timerSeconds, timerDurationSeconds, timerRunning, onToggleTimer, onResetTimer, selectedStudySessionId, onOpenStudySession, onClearSelectedStudySession, onDeleteStudySession, onRequestBreak, manualBreakCount, manualBreakLimit, autoStartSessionId, onAutoStartConsumed }: { go: (r: Route) => void; bootstrap: AppBootstrap; refresh: () => Promise<AppBootstrap>; soundName: string; focusTimerLabel?: string; timerCanFinish?: boolean; timerSeconds: number; timerDurationSeconds: number; timerRunning: boolean; onToggleTimer: () => void; onResetTimer: () => void; selectedStudySessionId: string | null; onOpenStudySession: (id: string) => void; onClearSelectedStudySession: () => void; onDeleteStudySession: (id: string) => Promise<void>; onRequestBreak: () => void; manualBreakCount: number; manualBreakLimit: number; autoStartSessionId: string | null; onAutoStartConsumed: (id: string) => void }) {
+function CardsWorkspaceScreen({ go, bootstrap, refresh, soundName, focusTimerLabel, timerCanFinish, timerSeconds, timerDurationSeconds, timerRunning, onToggleTimer, onResetTimer, selectedStudySessionId, onOpenStudySession, onClearSelectedStudySession, onDeleteStudySession, onRequestBreak, manualBreakCount, manualBreakLimit, autoStartSessionId, onAutoStartConsumed, accountStorage }: { go: (r: Route) => void; bootstrap: AppBootstrap; refresh: () => Promise<AppBootstrap>; soundName: string; focusTimerLabel?: string; timerCanFinish?: boolean; timerSeconds: number; timerDurationSeconds: number; timerRunning: boolean; onToggleTimer: () => void; onResetTimer: () => void; selectedStudySessionId: string | null; onOpenStudySession: (id: string) => void; onClearSelectedStudySession: () => void; onDeleteStudySession: (id: string) => Promise<void>; onRequestBreak: () => void; manualBreakCount: number; manualBreakLimit: number; autoStartSessionId: string | null; onAutoStartConsumed: (id: string) => void; accountStorage: AccountStorage }) {
  type FlashcardRecord = { id: string; topicId?: string | null; front: string; back: string; position: number };
- const [deckId, setDeckId] = useState<string | null>(() => consumeSelectedFlashcardDeckId(window.localStorage));
+  const [deckId, setDeckId] = useState<string | null>(() => consumeSelectedFlashcardDeckId(accountStorage));
  const [deckTitle, setDeckTitle] = useState('');
  const [customTopic, setCustomTopic] = useState('');
  const [deckCards, setDeckCards] = useState<FlashcardRecord[]>([]);
@@ -1863,7 +1865,7 @@ function LegacyLibraryScreen({go}:{go:(r:Route)=>void}) {
  </div></Page>;
 }
 
-function LibraryScreen({ go, bootstrap, refresh }: { go: (r: Route) => void; bootstrap: AppBootstrap; refresh: () => Promise<AppBootstrap> }) {
+function LibraryScreen({ go, bootstrap, refresh, accountStorage }: { go: (r: Route) => void; bootstrap: AppBootstrap; refresh: () => Promise<AppBootstrap>; accountStorage: FlashcardStorage }) {
  type SavedQuiz = { id: string; title: string; createdAt: string; questionCount: number; studySessionId: string | null };
  const [query, setQuery] = useState('');
  const [filter, setFilter] = useState<LibraryFilter>('all');
@@ -1977,7 +1979,7 @@ function LibraryScreen({ go, bootstrap, refresh }: { go: (r: Route) => void; boo
  {filteredDecks.length > 0 && <section className="library-catalog-section" aria-labelledby="library-decks-title">
   <div className="library-section-heading"><h2 id="library-decks-title">Flashcards</h2><span className="library-section-count">{filteredDecks.length}</span></div>
   <div className="library-deck-collection">
-   {filteredDecks.map((deck) => <motion.button type="button" key={deck.id} className="library-deck-item" whileTap={{ scale: .99 }} onClick={() => { selectSavedFlashcardDeck(deck.id, window.localStorage); go('cards'); }}>
+    {filteredDecks.map((deck) => <motion.button type="button" key={deck.id} className="library-deck-item" whileTap={{ scale: .99 }} onClick={() => { selectSavedFlashcardDeck(deck.id, accountStorage); go('cards'); }}>
     <span className="library-deck-art" aria-hidden="true"><Brain size={23}/></span>
     <span className="library-deck-copy"><strong>{cleanUiText(deck.title)}</strong><small>{deck.cardCount} cards · {deck.dueCount ? `${deck.dueCount} due` : 'all caught up'}</small><span className="library-deck-link">Review set <ArrowRight size={15}/></span></span>
    </motion.button>)}
@@ -2095,36 +2097,40 @@ function explainAccessError(error: unknown) {
 export default function App() {
  const [authReady, setAuthReady] = useState(false);
  const [accountEmail, setAccountEmail] = useState('');
+ const [accountId, setAccountId] = useState('');
  const refreshAuth = useCallback(async () => {
-  if (!authClient) { setAccountEmail(''); setAuthReady(true); return; }
+  if (!authClient) { setAccountEmail(''); setAccountId(''); setAuthReady(true); return; }
   try {
    const result = await authClient.getSession();
    if (result.error) throw new Error(result.error.message);
-   if (result.data?.session?.token && result.data?.user?.email) setAccountEmail(result.data.user.email);
-   else setAccountEmail('');
+   const user = result.data?.user;
+   if (result.data?.session?.token && user?.email && user.id) { setAccountEmail(user.email); setAccountId(user.id); }
+   else { setAccountEmail(''); setAccountId(''); }
   } catch {
    setAccountEmail('');
+   setAccountId('');
   } finally {
    setAuthReady(true);
   }
  }, []);
  useEffect(() => { void refreshAuth(); }, [refreshAuth]);
  useEffect(() => {
-  const requireSignIn = () => setAccountEmail('');
+  const requireSignIn = () => { setAccountEmail(''); setAccountId(''); };
   window.addEventListener('studynous:auth-required', requireSignIn);
   return () => window.removeEventListener('studynous:auth-required', requireSignIn);
  }, []);
  const signOut = useCallback(async () => {
-  try { await authClient?.signOut(); setAccountEmail(''); } catch { /* Keep the signed-in app visible until the server confirms sign-out. */ }
+  try { await authClient?.signOut(); setAccountEmail(''); setAccountId(''); } catch { /* Keep the signed-in app visible until the server confirms sign-out. */ }
  }, []);
  if (!authReady) return <main className="study-auth-loading" role="status">Opening your private study space…</main>;
  if (!accountEmail) return <AuthScreen onSignedIn={refreshAuth}/>;
- return <StudyNousApp accountEmail={accountEmail} onSignOut={() => void signOut()}/>;
+ return <StudyNousApp key={accountId} accountId={accountId} accountEmail={accountEmail} onSignOut={() => void signOut()}/>;
 }
 
-function StudyNousApp({ accountEmail, onSignOut }: { accountEmail: string; onSignOut: () => void }) {
+function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: string; accountEmail: string; onSignOut: () => void }) {
  const [appData, setAppData] = useState<AppBootstrap|null>(null);
- const [profileIdentity, setProfileIdentity] = useState<ProfileIdentity>(() => readProfileIdentity());
+ const accountStorage = useMemo(() => createAccountStorage(window.localStorage, accountId), [accountId]);
+ const [profileIdentity, setProfileIdentity] = useState<ProfileIdentity>(() => readProfileIdentity(accountStorage));
  const [profileIdentityOpen, setProfileIdentityOpen] = useState(false);
  const [startupStatus, setStartupStatus] = useState<'loading'|'ready'|'error'>('loading');
  const [startupError, setStartupError] = useState('');
@@ -2155,14 +2161,14 @@ function StudyNousApp({ accountEmail, onSignOut }: { accountEmail: string; onSig
  const updateProfileAvatar = useCallback((avatarId: ProfileAvatarId) => {
   const next = { ...profileIdentity, avatarId };
   setProfileIdentity(next);
-  persistProfileIdentity(next);
- }, [profileIdentity]);
+  persistProfileIdentity(next, accountStorage);
+ }, [accountStorage, profileIdentity]);
  const saveProfileName = useCallback((displayName: string) => {
   const next = { ...profileIdentity, displayName: normalizeDisplayName(displayName) };
   if (!next.displayName) return;
   setProfileIdentity(next);
-  persistProfileIdentity(next);
- }, [profileIdentity]);
+  persistProfileIdentity(next, accountStorage);
+ }, [accountStorage, profileIdentity]);
   const [route,setRoute]=useState<Route>(()=>{const candidate=new URLSearchParams(window.location.search).get('route'); return isAppRoute(candidate)?candidate:'home'}); const [tasks,setTasks]=useState<Task[]>([]);
   const routeRef = useRef(route);
   routeRef.current = route;
@@ -2548,9 +2554,9 @@ function StudyNousApp({ accountEmail, onSignOut }: { accountEmail: string; onSig
  case 'plan': return <PlanBoardScreen go={go} goBack={goBack} tasks={tasks.filter((task) => task.goalId === (planGoalId ?? latestActiveGoalId(appData!.goals) ?? appData!.goals.at(-1)?.id)).slice(0, 8)} onStart={startPlannedSession}/>;
       case 'session': return <StudyCentralScreen go={go} goBack={goBack} bootstrap={appData!} tasks={tasks} setTasks={setTasks} refresh={refreshBootstrap} focusError={focusError} soundName={focusSoundOptions[soundActive].name} focusTimerLabel={focusTimerLabel} timerCanFinish={!!focusSession && (focusSession.status === 'running' || focusSession.status === 'paused')} timerSeconds={timerSeconds} timerDurationSeconds={timerDurationSeconds} timerRunning={timerRunning} onToggleTimer={toggleTimer} onResetTimer={() => void finishFocusTimer()} selectedStudySessionId={selectedStudySessionId} onOpenStudySession={openStudySession} onStartSession={startPlannedSession} onClearSelectedStudySession={clearSelectedStudySession} onDeleteStudySession={deleteStudySession} onRequestBreak={requestManualBreak} onDismissFocusError={clearFocusError} manualBreakCount={manualBreakCount} manualBreakLimit={manualBreakLimit} displayName={profileIdentity.displayName} profileAvatarSrc={avatarSourceFor(profileIdentity.avatarId)}/>;
  case 'quiz': return <QuizWorkspaceScreen go={go} bootstrap={appData!} refresh={refreshBootstrap} soundName={focusSoundOptions[soundActive].name} focusTimerLabel={focusTimerLabel} timerCanFinish={!!focusSession && (focusSession.status === 'running' || focusSession.status === 'paused')} timerSeconds={timerSeconds} timerDurationSeconds={timerDurationSeconds} timerRunning={timerRunning} onToggleTimer={toggleTimer} onResetTimer={() => void finishFocusTimer()} selectedStudySessionId={selectedStudySessionId} onOpenStudySession={openStudySession} onClearSelectedStudySession={clearSelectedStudySession} onDeleteStudySession={deleteStudySession} onRequestBreak={requestManualBreak} manualBreakCount={manualBreakCount} manualBreakLimit={manualBreakLimit} autoStartSessionId={autoStartPlanTool?.tool === 'quiz' ? autoStartPlanTool.sessionId : null} onAutoStartConsumed={consumeAutoStartPlanTool}/>;
- case 'cards': return <CardsWorkspaceScreen go={go} bootstrap={appData!} refresh={refreshBootstrap} soundName={focusSoundOptions[soundActive].name} focusTimerLabel={focusTimerLabel} timerCanFinish={!!focusSession && (focusSession.status === 'running' || focusSession.status === 'paused')} timerSeconds={timerSeconds} timerDurationSeconds={timerDurationSeconds} timerRunning={timerRunning} onToggleTimer={toggleTimer} onResetTimer={() => void finishFocusTimer()} selectedStudySessionId={selectedStudySessionId} onOpenStudySession={openStudySession} onClearSelectedStudySession={clearSelectedStudySession} onDeleteStudySession={deleteStudySession} onRequestBreak={requestManualBreak} manualBreakCount={manualBreakCount} manualBreakLimit={manualBreakLimit} autoStartSessionId={autoStartPlanTool?.tool === 'cards' ? autoStartPlanTool.sessionId : null} onAutoStartConsumed={consumeAutoStartPlanTool}/>;
+ case 'cards': return <CardsWorkspaceScreen go={go} bootstrap={appData!} refresh={refreshBootstrap} soundName={focusSoundOptions[soundActive].name} focusTimerLabel={focusTimerLabel} timerCanFinish={!!focusSession && (focusSession.status === 'running' || focusSession.status === 'paused')} timerSeconds={timerSeconds} timerDurationSeconds={timerDurationSeconds} timerRunning={timerRunning} onToggleTimer={toggleTimer} onResetTimer={() => void finishFocusTimer()} selectedStudySessionId={selectedStudySessionId} onOpenStudySession={openStudySession} onClearSelectedStudySession={clearSelectedStudySession} onDeleteStudySession={deleteStudySession} onRequestBreak={requestManualBreak} manualBreakCount={manualBreakCount} manualBreakLimit={manualBreakLimit} autoStartSessionId={autoStartPlanTool?.tool === 'cards' ? autoStartPlanTool.sessionId : null} onAutoStartConsumed={consumeAutoStartPlanTool} accountStorage={accountStorage}/>;
  case 'calendar': return <CalendarScreen bootstrap={appData!} go={go} onCreated={refreshBootstrap} onStartSession={startCalendarSession}/>;
- case 'library': return <LibraryScreen go={go} bootstrap={appData!} refresh={refreshBootstrap}/>;
+ case 'library': return <LibraryScreen go={go} bootstrap={appData!} refresh={refreshBootstrap} accountStorage={accountStorage}/>;
  case 'progress': return <ProgressScreen go={go} refresh={refreshBootstrap} identity={profileIdentity} onEditIdentity={openProfileIdentity}/>;
  case 'sounds': return <SoundScreen go={go} {...soundProps}/>;
  }
