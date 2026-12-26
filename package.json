@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
-    "build": "tsc -b && tsc -p tsconfig.api.json && vite build",
+    "build": "tsc -b && tsc -p tsconfig.api.json && tsc -p tsconfig.neon.json && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.mjs"

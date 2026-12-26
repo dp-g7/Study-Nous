@@ -24,7 +24,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => Promise<void> }) 
         ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
         : await authClient.signIn.email({ email: email.trim(), password });
       if (result.error) throw new Error(result.error.message);
-      if (isSignUp && result.data?.user && !result.data.user.emailVerified && !result.data.session) {
+      if (isSignUp && result.data?.user && !result.data.user.emailVerified) {
         setStep('verify-email');
         setVerificationCode('');
         setPassword('');
@@ -49,7 +49,8 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => Promise<void> }) 
     try {
       const result = await authClient.emailOtp.verifyEmail({ email: email.trim(), otp: verificationCode.trim() });
       if (result.error) throw new Error(result.error.message);
-      if (result.data?.session) {
+      const session = await authClient.getSession();
+      if (session.data?.session?.token) {
         await onSignedIn();
         return;
       }
