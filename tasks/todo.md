@@ -8,9 +8,10 @@
 - [x] Pin direct dependency versions and record supported Node/npm versions.
 - [x] Add GitHub Actions for clean install, existing tests, production build, and production dependency audit.
 - [x] Add account email verification and one-time-code password recovery; require verified email and revoke sessions after password resets in `neon.ts`.
+- [x] Scope browser profile identity and the flashcard handoff ID to the verified Neon account ID.
 - [x] Record the completed production cleanup: 126 study sessions and 8 linked chats were removed on 2026-12-26; six sessionless chats and other ownerless data were preserved.
 - [x] Confirm study sessions are created only through the user-started setup flow or explicit manual Calendar entry; screen loads do not create them.
-- [x] Keep `main` synchronized with `origin/main`; Actions passed all steps on `38b2221`.
+- [x] Keep `main` synchronized with `origin/main`; Actions passed all steps on `864689f` (31 test files, 181 tests).
 
 ## Still required before public listing
 
@@ -27,5 +28,5 @@
 
 - This is a web app, not a published iOS/Android product.
 - The production auth rollout is not complete; do not advertise secure production accounts yet.
-- The production bundle builds successfully but has a 572.63 kB JavaScript chunk before gzip.
-- Local Windows dependencies need a clean reinstall after the locked Vite process exits. The clean GitHub CI install, tests, build, and audit passed for `8717b5f`.
+- The production bundle builds successfully but has a 572.72 kB JavaScript chunk before gzip.
+- Local Windows dependencies need a clean reinstall after the locked Vite process exits. The clean GitHub CI install, tests, build, and audit passed for `864689f`.

@@ -9,8 +9,9 @@ Prepare the existing web app and a truthful, transferable buyer package for the 
 - The verified account-auth source and the completed session cleanup record are on `origin/main`; no repeat deletion command is included.
 - The source auth flow supports email/password sign-in, required email verification, and one-time-code password recovery. Password resets revoke existing sessions. These settings are declared in `neon.ts`; the production branch has not received them yet.
 - API requests derive identity from verified Neon JWTs, and protected data operations are owner-scoped. Production rollout is still gated on Neon reauthentication, the exact app origin, migration 011, and Function redeployment.
-- GitHub Actions passed clean dependency installation, all 179 existing tests, the production build (including the new `neon.ts` typecheck), and production dependency audit on `38b2221`.
-- The existing suite contains 30 test files and 179 tests. The production build passes; Vite reports a 572.63 kB JavaScript chunk (178.33 kB gzipped) over its 500 kB warning threshold.
+- Browser profile identity and the selected flashcard handoff ID are now namespaced by the verified Neon account ID, so one signed-in account cannot reuse another account's local identity or stale selection.
+- GitHub Actions passed clean dependency installation, all 181 tests across 31 files, the production build (including the new account-storage coverage and `neon.ts` typecheck), and production dependency audit on `864689f`.
+- The production build passes; Vite reports a 572.72 kB JavaScript chunk (178.40 kB gzipped) over its 500 kB warning threshold.
 - The app is a web product. It has no App Store/Google Play package or installed PWA manifest. Do not list it as a published mobile app.
 - Existing rows without verified account ownership remain inaccessible to signed-in accounts. The documented one-time production cleanup on 2026-12-26 removed 126 study sessions and 8 linked chats; six sessionless chats and other ownerless rows were preserved.
 - The normal app flow creates sessions only after the user chooses **Start new study session** and submits the setup flow. Loading or switching screens does not create sessions. The data-generation paths are the goal-creation endpoint and explicit manual Calendar entry.
@@ -28,7 +29,7 @@ Prepare the existing web app and a truthful, transferable buyer package for the 
 
 ## Current blockers
 
-- The saved Neon CLI session is expired (`invalid_grant`). Production configuration and migration/deployment actions cannot continue until the owner signs in again with `neon auth`.
+- The saved Neon CLI session is expired. A fresh sign-in is awaiting confirmation because the CLI requests account-wide create, modify, and delete access for Neon projects and organizations. Production configuration and migration/deployment actions remain paused pending that choice.
 - The exact public app origin is unknown. Auth trusted domains and Function CORS cannot be configured safely without it.
 - The production branch also needs email verification method set to `otp`, a verified sender/provider for dependable delivery, and localhost access disabled. The UI's verification and recovery flows are not usable in production until these branch settings are applied.
 - Visual QA, deployed feature checks, product privacy/legal pages, account deletion, and marketplace eligibility are not yet evidenced.
