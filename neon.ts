@@ -5,7 +5,17 @@ const sharedFunctionEnv = {
 };
 
 export default defineConfig({
-  auth: true,
+  auth: {
+    appName: "StudyNous",
+    emailAndPassword: {
+      requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+    },
+  },
   buckets: {
     uploads: { access: "private" },
   },
