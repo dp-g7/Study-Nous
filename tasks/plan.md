@@ -6,9 +6,9 @@ Prepare the existing web app and a truthful, transferable buyer package for the 
 
 ## Verified state — 2026-12-26
 
-- `main` is at `8717b5f` and synced with `origin/main`.
+- `main` is at `1e791a5` and synced with `origin/main`.
 - Account sign-in and owner-scoped data access are implemented in source. Production rollout is still gated on Neon Auth, migration 011, trusted app origins, and Function redeployment.
-- GitHub Actions completed a clean dependency install, all existing tests, the production build, and the production dependency audit successfully for `8717b5f`.
+- GitHub Actions completed a clean dependency install, all existing tests, the production build, and the production dependency audit successfully for both `8717b5f` and `1e791a5`.
 - The existing suite contains 30 test files and 179 tests. The production build passes; Vite reports a 572.63 kB JavaScript chunk (178.33 kB gzipped) over its 500 kB warning threshold.
 - The app is a web product. It has no App Store/Google Play package or installed PWA manifest. Do not list it as a published mobile app.
 - Existing rows without verified account ownership remain inaccessible to signed-in accounts. No additional production data cleanup is part of this release work.

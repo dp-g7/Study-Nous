@@ -7,7 +7,7 @@
 - [x] Preserve legacy ownerless data while making it inaccessible to signed-in accounts by default.
 - [x] Pin direct dependency versions and record supported Node/npm versions.
 - [x] Add GitHub Actions for clean install, existing tests, production build, and production dependency audit.
-- [x] Push `8717b5f` to `origin/main`; GitHub Actions passed all steps.
+- [x] Push `8717b5f` and `1e791a5` to `origin/main`; GitHub Actions passed all steps on both commits.
 
 ## Still required before public listing
 
