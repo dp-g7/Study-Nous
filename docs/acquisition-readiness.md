@@ -9,20 +9,22 @@
 
 - StudyNous is a React, TypeScript, and Vite web app with a Hono API deployed as Neon Functions, Neon Postgres, private object storage, and server-side Gemini calls.
 - The product contains material upload and analysis, goal-based study planning, session-scoped chat, quizzes, flashcards, focus timing, calendar, and progress/profile surfaces.
-- The profile identity is a browser-generated UUID sent in `X-StudyNous-Profile-ID`. There is no sign-up, login, verified identity, or account-level deletion flow. This identifier is a demo data partition, not an authentication or security boundary.
-- The API still permits rows with `owner_profile_id IS NULL` to be read alongside the active profile's rows, so data isolation remains incomplete. Aggregate-only production counts on 2026-12-26 found 34 ownerless materials, 10 goals, 1 flashcard deck, 1 quiz, and 6 sessionless chats. A guarded cleanup removed 126 old sessions and 8 linked chat threads. No content was read or removed from those remaining ownerless rows.
+- The current source adds email/password sign-in through Neon Managed Auth. Each Neon Function verifies the bearer JWT and derives the owner ID from its signed subject; client supplied profile IDs are ignored. Protected API routes and SQL reads/writes are owner scoped, and new owner-required records reject null owners.
+- The account and ownership changes are local only. Neon Managed Auth is not enabled in the production project, migration `011_account_ownership.sql` has not been applied there, and production Functions have not been redeployed. Production therefore remains on its prior access behavior until those steps are completed.
+- Existing records without an explicit verified-account mapping are preserved but inaccessible to signed-in accounts pending an individually reviewed migration. The earlier read-only production check found shared ownerless data. A guarded cleanup removed 126 old sessions and 8 linked chat threads; no content from the six remaining sessionless chats was read or removed.
+- No account-deletion flow exists yet. The repository has no Android or iOS wrapper, store package, or PWA installation manifest. List it as a web product/demo, not a published mobile app.
 - The repository has no Android or iOS wrapper, store package, or PWA installation manifest. List it as a web product/demo, not a published mobile app.
-- No repository-level `LICENSE` file was found. Confirm ownership and third-party license terms before offering an exclusive source/IP transfer.
+- No repository-level `LICENSE` file was found. The current dependency inventory is in [`docs/third-party-licenses.md`](third-party-licenses.md); confirm ownership, asset rights, and third-party license terms before offering an exclusive source/IP transfer.
 - The landing page, public demo URL, final recording, screenshots, current operating-cost figures, and production deployment verification are not part of this repository review.
 - The latest local planner change now persists multiple topic-linked Learn/Practice/Review/Focus steps using the existing adaptive planner. It has a focused workflow test, but this local change has not been deployed or checked against the live database in this pass.
 
 ## Local verification (2026-12-26)
 
-- `npm test`: 29 test files and 176 tests passed.
+- `npm test`: 30 test files and 179 tests passed.
 - `npm run build`: TypeScript checks and production client build passed. The tracked `dist/` output was regenerated from the current source.
-- `npm audit`: 0 low, 0 moderate, 0 high, and 0 critical dependency vulnerabilities after compatible updates to Hono, Zod, Vite, Vitest, and their dependency graph.
-- Vite reports the generated JavaScript chunk is 571.31 kB before gzip (178.02 kB gzipped), above its 500 kB warning threshold. The build passes, but initial-load bundle size remains a performance follow-up.
-- No deployed health, material-upload, Gemini, or live-database checks were run for this review.
+- `npm audit --omit=dev`: 0 reported vulnerabilities in the production dependency tree. Development dependencies were not included in this check.
+- Vite reports the generated JavaScript chunk is 572.63 kB before gzip (178.33 kB gzipped), above its 500 kB warning threshold. The build passes, but initial-load bundle size remains a performance follow-up.
+- No production migration or deployment was performed. Live auth, account isolation, and product flows still need verification after enabling Auth, configuring the deployed app origin, applying migration 011, and deploying all Functions. Configure Neon Auth trusted domains and production email delivery before public sign-up.
 
 ## Buyer listing claims
 
@@ -48,11 +50,12 @@ Marketplace rules can change. Recheck the linked terms immediately before listin
 1. **Confirm ownership and rights.** Make an inventory of original code, generated and commissioned visuals, fonts, package licenses, domains, repositories, and any third-party material. Resolve any material that cannot be transferred or licensed for the buyer's intended use.
 2. **Separate demo data.** Decide what production records are safe to show. Confirm ownership and consent for every human-submitted item. Do not transfer personal/student records. Replace shared test content with clearly synthetic demo data or remove it through a reviewed, backed-up cleanup plan.
 3. **Set buyer access boundaries.** Keep source code and credentials out of the public listing. Provide a read-only demo or recording first; share source with a serious buyer through a controlled process. Rotate secrets and move the buyer to accounts they control at handover.
-4. **Verify the running product.** Build the current commit, run the existing suite, check browser/mobile layouts, and smoke-test deployed health, upload/analysis, plan creation, chat, quiz, flashcards, and timer persistence. Record the commit and date. The planner change in this review still needs deployment and live verification.
-5. **Prepare evidence.** Add the landing/demo URL, a concise walkthrough, current screenshots, feature notes, and a list of known limitations. Do not use the app's prior demo database as proof of users or traction.
-6. **Document operations and costs.** Capture real provider plans and current bills for Neon, Gemini, hosting/domain, email, and any marketplace costs. Use dated evidence; do not estimate as if it were an actual bill.
-7. **Define the transfer.** Decide whether the offer includes source, brand/assets, domain, deployed infrastructure, data, and handover time. The buyer must be able to recreate all services in their own accounts. Do not promise to transfer a provider account unless its terms allow it.
-8. **Get adult review where required.** Since the marketplace plan identifies the seller as under 18, have a parent/guardian review platform eligibility, listing terms, payment handling, and any asset-sale agreement before publishing or negotiating.
+4. **Enable and verify secure accounts.** Enable Neon Managed Auth on the intended project, set the app's Auth URL, configure trusted domains and production email delivery, set the exact Function CORS origin, apply migration 011, deploy every Function, and test sign-up/sign-in, account separation, and ownerless-record inaccessibility.
+5. **Verify the running product.** Build the current commit, run the existing suite, check browser/mobile layouts, and smoke-test deployed health, upload/analysis, plan creation, chat, quiz, flashcards, and timer persistence. Record the commit and date.
+6. **Prepare evidence.** Add the landing/demo URL, a concise walkthrough, current screenshots, feature notes, and a list of known limitations. Do not use the app's prior demo database as proof of users or traction.
+7. **Document operations and costs.** Capture real provider plans and current bills for Neon, Gemini, hosting/domain, email, and any marketplace costs. Use dated evidence; do not estimate as if it were an actual bill.
+8. **Define the transfer.** Decide whether the offer includes source, brand/assets, domain, deployed infrastructure, data, and handover time. The buyer must be able to recreate all services in their own accounts. Do not promise to transfer a provider account unless its terms allow it.
+9. **Get adult review where required.** Since the marketplace plan identifies the seller as under 18, have a parent/guardian review platform eligibility, listing terms, payment handling, and any asset-sale agreement before publishing or negotiating.
 
 ## Local commands
 

@@ -13,6 +13,7 @@ Use this checklist to make the proposed sale specific before publishing or accep
 - [ ] Repository hosting transfer or a clean source archive
 - [ ] Domains, social accounts, and store listings, if any; record each separately
 - [ ] Third-party license inventory for fonts, packages, stock media, and APIs
+- [ ] Review [`docs/third-party-licenses.md`](../../docs/third-party-licenses.md) against the exact transfer commit and attach any separate asset/model terms
 
 ## Exclude unless explicitly reviewed and agreed
 
@@ -29,8 +30,9 @@ Use this checklist to make the proposed sale specific before publishing or accep
 2. Make a clean export of the agreed source at the identified commit; remove local secrets and personal data.
 3. Give the buyer a dated dependency, license, and environment-variable inventory.
 4. Help the buyer create their own Neon project, private storage bucket, Gemini key, and deployment settings.
-5. Apply migrations to the buyer's database and verify a clean deployment before any production data is considered.
-6. Transfer only assets/accounts that are included and legally transferable; rotate any credentials that were exposed to the seller's environment.
-7. Remove the seller's access only after the buyer has verified their copy and the agreed payment/transfer conditions are met.
+5. Enable Managed Auth, configure trusted domains and email delivery, set the exact app origin for Function CORS, and apply migrations to the buyer's database.
+6. Verify sign-up/sign-in, account separation, and ownerless-record inaccessibility in the clean deployment before any production data is considered.
+7. Transfer only assets/accounts that are included and legally transferable; rotate any credentials that were exposed to the seller's environment.
+8. Remove the seller's access only after the buyer has verified their copy and the agreed payment/transfer conditions are met.
 
 This is an operational checklist, not a purchase agreement or legal advice. A parent/guardian and an appropriate professional should review the actual sale terms before signing or transferring ownership.
