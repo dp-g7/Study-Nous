@@ -1,45 +1,68 @@
-# StudyNous — buyer overview
+# StudyNous buyer overview
 
 ## Listing draft
 
-**StudyNous is a pre-revenue, mobile-friendly web workspace for turning study materials and goals into structured learning sessions.** It combines a React/TypeScript client with a Hono API, Neon Postgres and private file storage, and server-side Gemini features.
+**StudyNous is a pre-revenue study-planning and learning workspace that turns a student's materials and goals into structured study work.** It is a mobile-friendly web app, not a published iOS or Android app.
 
-The codebase includes material upload and analysis, goal-based planning, a Socratic-style study chat, quizzes with explanations, flashcards, focus timing, calendar and progress views. The current planner implementation is being updated to persist multiple topic-linked study steps; confirm the deployed build before showing that flow as live.
+Students can upload and analyze study materials, create goal-based plans, work through session-scoped study chat, review quizzes and flashcards, use a focus timer, and track study activity. The codebase includes a React and TypeScript client, a Hono API, Neon Postgres and private object storage, and server-side Gemini calls.
 
-This is a web product and demo codebase. It is not currently represented as a published native iOS or Android app. The local source now includes Neon Managed Auth email/password sign-in and server-verified account ownership. Those changes have not been enabled or deployed in production; treat the current deployment as a demo until its access controls and infrastructure are independently verified.
+### Included capabilities
 
-## Technical shape
+- Study material upload, text extraction, analysis, and topic creation.
+- Goal-based planning with topic-linked Learn, Practice, Review, and Focus steps.
+- Study chat associated with a selected study session and its materials.
+- Quizzes with saved attempts and question explanations.
+- Flashcard decks with spaced-review scheduling.
+- Focus timer, break flow, calendar work, profile identity, and progress views.
+- Source code, SQL migrations, UI assets, and local setup documentation, subject to the final rights inventory.
+
+### Technical shape
 
 - **Client:** React, TypeScript, Vite, Framer Motion, GSAP.
 - **API:** Hono endpoints deployed as Neon Functions.
-- **Database:** Neon Postgres with SQL migrations in `db/migrations/`.
-- **Files:** private Neon Object Storage bucket configured for material uploads.
-- **AI:** Google Gemini called server-side; buyers provide their own key and model configuration.
+- **Database:** Neon Postgres with versioned SQL migrations in `db/migrations/`.
+- **Files:** private Neon Object Storage bucket for study materials.
+- **AI:** Google Gemini is called server-side; the buyer provides their own key and model configuration.
 - **Local setup:** see the repository README and `.env.example`.
 
-On 2026-12-26, the local repository passed 30 test files / 179 tests and a production build. The npm advisory endpoint was unreachable, so dependency vulnerability status is unverified. The build emitted a non-blocking warning for a 572.63 kB JavaScript chunk (178.33 kB gzipped). The live deployment was not checked for these local changes.
+## Current status
+
+- The source supports email/password accounts, email verification by one-time code, password recovery by one-time code, and owner-scoped API access derived from verified Neon JWTs.
+- Those Auth settings and owner constraints have **not** been applied to the production project. Migration `011_account_ownership.sql` and the updated Functions have not been deployed. Do not present the current deployment as having these account protections.
+- GitHub Actions passed a clean dependency install, all 30 test files and 179 tests, the production build (including `neon.ts` type checks), and the production dependency audit on the latest verified application commit.
+- The build reports a 572.63 kB JavaScript chunk before gzip (178.33 kB gzipped), above Vite's 500 kB warning threshold.
+- The app is pre-revenue. Do not claim revenue, active users, production uptime, security certification, or mobile-store publication without separate current evidence.
+
+## Existing demo data
+
+The documented one-time cleanup on 2026-12-26 removed 126 old study sessions and 8 linked chat threads. It preserved six sessionless chat threads and other ownerless records. No remaining ownerless chat content was read or removed. Existing records without a verified account owner remain inaccessible to signed-in accounts until individually reviewed; they are not included in a sale by default.
 
 ## Expected buyer setup
 
-A buyer should plan to provision their own repository/hosting setup, Neon project and database, private object-storage configuration, Gemini credentials, and any domain/email services they want. The seller should not transfer secret keys in the listing or demo. Existing provider accounts and production data are not included by default.
+A buyer should provision a repository and hosting setup, Neon project and database, private object storage, Gemini credentials, and any domain and email services they need. Provider credentials and existing provider accounts are not part of the default transfer. Keep secrets and personal/student data out of any public listing, screenshots, and demo recording.
 
-## Current limitations to disclose
+## Limitations to disclose
 
-- Pre-revenue; no revenue or active-user claim is made here.
-- No account-level deletion flow.
-- Production has not yet enabled the local source's Managed Auth changes or applied migration 011; the previous deployment's shared ownerless data remains a release blocker until secure accounts are deployed and verified.
-- Existing records without an explicit verified-account mapping remain preserved and inaccessible pending an individually reviewed migration. The earlier guarded cleanup removed 126 old sessions and 8 linked chat threads without reading remaining ownerless chat content.
-- Upload, Gemini, session creation, chat, quiz, flashcard, and focus-timer flows on the updated live deployment have not been smoke-tested for this listing draft.
-- No native app-store package or published store listing.
-- The landing page, public demo link, final recording, current screenshots, and dated operating costs still need to be attached by the seller.
+- Production Managed Auth, migration 011, and Function redeployment remain release gates.
+- Account deletion is not implemented yet.
+- Live production account isolation and current deployed product flows have not been smoke-tested for a listing.
+- No native app-store package or published store listing exists.
+- The public landing page, demo URL, final recording, screenshots, dated operating costs, and final asset-rights inventory still need to be attached.
+- No asking price has been established. The owner's $1,000 proceeds target is a goal, not a valuation or a supported asking price.
 
 ## Listing fields to complete before publication
 
-- Asking price and whether it is negotiable.
-- Public demo/landing-page URL and a dated walkthrough video.
-- Current screenshots from the exact commit being offered.
-- Revenue: **pre-revenue**, unless the seller has dated evidence showing otherwise.
-- Users/customers: enter only figures supported by current records; do not count synthetic demo data.
+- Asking price and whether it is negotiable, after the owner and guardian review the evidence.
+- Public demo or landing-page URL and a dated walkthrough video.
+- Screenshots from the exact commit being offered, with synthetic data only.
+- Revenue: pre-revenue unless dated evidence shows otherwise.
+- Users and customers: only figures supported by current records; do not count synthetic demo data.
 - Monthly operating costs with dated provider evidence.
-- Exact transfer inventory and any excluded third-party materials/accounts.
+- Exact transfer inventory and excluded third-party materials or accounts.
 - Handover support duration and response expectations.
+
+## Private marketplace eligibility note
+
+Recheck each platform's current terms before publication. The selected marketplaces impose age limits that block the seller from operating an account at age 15: SideProjectors says children under 16 must not register, while Sell Micro SaaS and StartExus require users to be 18 or older. Do not create or operate an account with false age information or assume a guardian-owned account is an allowed workaround. Get written platform guidance and parent/guardian review first.
+
+References: [SideProjectors Terms](https://www.sideprojectors.com/legal/terms-of-service), [SideProjectors listing rules](https://www.sideprojectors.com/help/what-you-can-list), [Sell Micro SaaS privacy policy](https://sellmicrosaas.com/privacy/), [StartExus Terms](https://www.startexus.com/terms).
