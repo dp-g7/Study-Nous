@@ -4,11 +4,12 @@
 
 Prepare the existing web app and a truthful, transferable buyer package for the buyer-listing marketplaces selected by the owner. The acquisition plan targets at least $1,000 in proceeds in about 60 days; this is a goal, not a valuation or a promise. The landing page is being produced separately.
 
-## Verified state — 2026-12-26
+## Verified state — 2026-12-27
 
-- `main` is at `1e791a5` and synced with `origin/main`.
-- Account sign-in and owner-scoped data access are implemented in source. Production rollout is still gated on Neon Auth, migration 011, trusted app origins, and Function redeployment.
-- GitHub Actions completed a clean dependency install, all existing tests, the production build, and the production dependency audit successfully for both `8717b5f` and `1e791a5`.
+- `main` is at `f262493` and synced with `origin/main`.
+- The source auth flow supports email/password sign-in, required email verification, and one-time-code password recovery. Password resets revoke existing sessions. These settings are declared in `neon.ts`; the production branch has not received them yet.
+- API requests derive identity from verified Neon JWTs, and protected data operations are owner-scoped. Production rollout is still gated on Neon reauthentication, the exact app origin, migration 011, and Function redeployment.
+- GitHub Actions passed clean dependency installation, all 179 existing tests, the production build (including the new `neon.ts` typecheck), and production dependency audit on `f262493`.
 - The existing suite contains 30 test files and 179 tests. The production build passes; Vite reports a 572.63 kB JavaScript chunk (178.33 kB gzipped) over its 500 kB warning threshold.
 - The app is a web product. It has no App Store/Google Play package or installed PWA manifest. Do not list it as a published mobile app.
 - Existing rows without verified account ownership remain inaccessible to signed-in accounts. No additional production data cleanup is part of this release work.
@@ -28,6 +29,7 @@ Prepare the existing web app and a truthful, transferable buyer package for the 
 
 - The saved Neon CLI session is expired (`invalid_grant`). Production configuration and migration/deployment actions cannot continue until the owner signs in again with `neon auth`.
 - The exact public app origin is unknown. Auth trusted domains and Function CORS cannot be configured safely without it.
+- The production branch also needs email verification method set to `otp`, a verified sender/provider for dependable delivery, and localhost access disabled. The UI's verification and recovery flows are not usable in production until these branch settings are applied.
 - Visual QA, deployed feature checks, product privacy/legal pages, account deletion, and marketplace eligibility are not yet evidenced.
 - The local Windows `node_modules` tree was interrupted by a file lock during a clean reinstall. GitHub's clean-runner install and complete CI run passed; local package commands need a clean reinstall after the process holding the native Vite binary releases it.
 

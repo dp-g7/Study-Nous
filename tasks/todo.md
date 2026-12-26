@@ -7,13 +7,14 @@
 - [x] Preserve legacy ownerless data while making it inaccessible to signed-in accounts by default.
 - [x] Pin direct dependency versions and record supported Node/npm versions.
 - [x] Add GitHub Actions for clean install, existing tests, production build, and production dependency audit.
-- [x] Push `8717b5f` and `1e791a5` to `origin/main`; GitHub Actions passed all steps on both commits.
+- [x] Add account email verification and one-time-code password recovery; require verified email and revoke sessions after password resets in `neon.ts`.
+- [x] Push `8717b5f`, `1e791a5`, `5fccff9`, `6f0b057`, and `f262493` to `origin/main`; Actions passed all steps on `f262493`.
 
 ## Still required before public listing
 
 - [ ] Reauthenticate the Neon CLI (`neon auth --profile DEFAULT`).
 - [ ] Provide the exact deployed app origin and configure Auth trusted domains and Function CORS.
-- [ ] Confirm Neon Managed Auth eligibility, apply migration 011, deploy all Functions, and verify production configuration.
+- [ ] Confirm Neon Managed Auth eligibility, set verification method to OTP, configure production email delivery, disable localhost access, apply migration 011, deploy all Functions, and verify production configuration.
 - [ ] Run two-account isolation checks plus deployed sign-in, session restoration, and feature smoke tests.
 - [ ] Finish phone/desktop visual QA and capture dated evidence.
 - [ ] Complete privacy, terms, support, and account deletion behavior for the intended public release.
