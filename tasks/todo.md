@@ -12,7 +12,7 @@
 - [x] Scope browser profile identity and the flashcard handoff ID to the verified Neon account ID.
 - [x] Record the completed production cleanup: 126 study sessions and 8 linked chats were removed on 2026-12-26; six sessionless chats and other ownerless data were preserved.
 - [x] Confirm study sessions are created only through the user-started setup flow or explicit manual Calendar entry; screen loads do not create them.
-- [x] Keep `main` synchronized with `origin/main`; Actions run 16 passed on `cae4b93` (31 test files, 187 tests, build, and production dependency audit).
+- [x] Keep `main` synchronized with `origin/main`; Actions run 18 passed on `5b8aa36` (31 test files, 187 tests, build, and full dependency audit).
 
 ## Still required before public listing
 

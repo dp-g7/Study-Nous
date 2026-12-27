@@ -10,7 +10,7 @@ Prepare the existing web app and a truthful, transferable buyer package for the 
 - The source auth flow supports email/password sign-in, required email verification, and one-time-code password recovery. Password resets revoke existing sessions. These settings are declared in `neon.ts`; the production branch has not received them yet.
 - API requests derive identity from verified Neon JWTs, and protected data operations are owner-scoped. Production rollout is still gated on Neon reauthentication, the exact app origin, migration 011, and Function redeployment.
 - Browser profile identity and the selected flashcard handoff ID are now namespaced by the verified Neon account ID, so one signed-in account cannot reuse another account's local identity or stale selection.
-- GitHub Actions run 16 passed on `cae4b93`: clean dependency installation, all 187 tests across 31 files, the production build (including `neon.ts` typecheck), and production dependency audit with 0 vulnerabilities.
+- GitHub Actions run 18 passed on `5b8aa36`: clean dependency installation, all 187 tests across 31 files, the production build (including `neon.ts` typecheck), and a full dependency audit with 0 vulnerabilities.
 - The production build passes; Vite reports a 572.72 kB JavaScript chunk (178.40 kB gzipped) over its 500 kB warning threshold.
 - The app is a web product. It has no App Store/Google Play package or installed PWA manifest. Do not list it as a published mobile app.
 - Existing rows without verified account ownership remain inaccessible to signed-in accounts. The documented one-time production cleanup on 2026-12-26 removed 126 study sessions and 8 linked chats; six sessionless chats and other ownerless rows were preserved.

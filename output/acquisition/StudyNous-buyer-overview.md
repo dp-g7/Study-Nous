@@ -29,7 +29,7 @@ Students can upload and analyze study materials, create goal-based plans, work t
 
 - The source supports email/password accounts, email verification by one-time code, password recovery by one-time code, and owner-scoped API access derived from verified Neon JWTs.
 - Those Auth settings and owner constraints have **not** been applied to the production project. Migrations `011_account_ownership.sql` and `012_account_deletion_cleanup.sql` and the updated Functions have not been deployed. Do not present the current deployment as having these account protections.
-- GitHub Actions run 16 passed on application commit `cae4b93`: clean dependency install, all 31 test files and 187 tests, production build including `neon.ts` type checks, and `npm audit --omit=dev` with 0 vulnerabilities.
+- GitHub Actions run 18 passed on commit `5b8aa36`: clean dependency install, all 31 test files and 187 tests, production build including `neon.ts` type checks, and a full dependency audit with 0 vulnerabilities.
 - The build reports a 572.72 kB JavaScript chunk before gzip (178.40 kB gzipped), above Vite's 500 kB warning threshold.
 - The source includes self-service account deletion with password reauthentication, typed confirmation, owner-scoped database cleanup, and retryable private-object cleanup. Production deployment and the Neon Auth provider's user-deletion setting have not been verified.
 - The app is pre-revenue. Do not claim revenue, active users, production uptime, security certification, or mobile-store publication without separate current evidence.
