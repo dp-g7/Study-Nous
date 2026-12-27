@@ -20,7 +20,7 @@
 
 ## Verification (2026-12-27)
 
-- GitHub Actions run 15 passed on commit `2e9bcf0`: clean install, all 31 test files and 187 tests, production build including TypeScript checks for `neon.ts`, and `npm audit --omit=dev` (0 vulnerabilities).
+- GitHub Actions run 16 passed on commit `cae4b93`: clean install, all 31 test files and 187 tests, production build including TypeScript checks for `neon.ts`, and `npm audit --omit=dev` (0 vulnerabilities).
 - Direct dependencies are exact-pinned. `@neon/config` is pinned to `1.19.0` so the committed Managed Auth settings use the current config interface.
 - Vite reports the generated JavaScript chunk is 572.72 kB before gzip (178.40 kB gzipped), above its 500 kB warning threshold. The build passes, but initial-load bundle size remains a performance follow-up.
 - The documented one-time cleanup on 2026-12-26 removed 126 old production study sessions and 8 linked chats. It preserved the six sessionless chats and other ownerless rows; no remaining ownerless content was read or removed.

@@ -28,9 +28,10 @@ Students can upload and analyze study materials, create goal-based plans, work t
 ## Current status
 
 - The source supports email/password accounts, email verification by one-time code, password recovery by one-time code, and owner-scoped API access derived from verified Neon JWTs.
-- Those Auth settings and owner constraints have **not** been applied to the production project. Migration `011_account_ownership.sql` and the updated Functions have not been deployed. Do not present the current deployment as having these account protections.
-- GitHub Actions passed a clean dependency install, all 30 test files and 179 tests, the production build (including `neon.ts` type checks), and the production dependency audit on the latest verified application commit.
-- The build reports a 572.63 kB JavaScript chunk before gzip (178.33 kB gzipped), above Vite's 500 kB warning threshold.
+- Those Auth settings and owner constraints have **not** been applied to the production project. Migrations `011_account_ownership.sql` and `012_account_deletion_cleanup.sql` and the updated Functions have not been deployed. Do not present the current deployment as having these account protections.
+- GitHub Actions run 16 passed on application commit `cae4b93`: clean dependency install, all 31 test files and 187 tests, production build including `neon.ts` type checks, and `npm audit --omit=dev` with 0 vulnerabilities.
+- The build reports a 572.72 kB JavaScript chunk before gzip (178.40 kB gzipped), above Vite's 500 kB warning threshold.
+- The source includes self-service account deletion with password reauthentication, typed confirmation, owner-scoped database cleanup, and retryable private-object cleanup. Production deployment and the Neon Auth provider's user-deletion setting have not been verified.
 - The app is pre-revenue. Do not claim revenue, active users, production uptime, security certification, or mobile-store publication without separate current evidence.
 
 ## Existing demo data
@@ -44,7 +45,7 @@ A buyer should provision a repository and hosting setup, Neon project and databa
 ## Limitations to disclose
 
 - Production Managed Auth, migration 011, and Function redeployment remain release gates.
-- Account deletion is not implemented yet.
+- Account deletion is implemented in source but has not been enabled and smoke-tested in production.
 - Live production account isolation and current deployed product flows have not been smoke-tested for a listing.
 - No native app-store package or published store listing exists.
 - The public landing page, demo URL, final recording, screenshots, dated operating costs, and final asset-rights inventory still need to be attached.
