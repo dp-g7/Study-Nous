@@ -353,7 +353,7 @@ describe('Neon API entry', () => {
       connect: async () => client,
       query: async (sql: string, params?: unknown[]) => {
         statements.push({ sql, params });
-        return sql.startsWith('SELECT storage_key FROM account_deletion_storage_jobs')
+        return sql.startsWith('SELECT storage_key AS "storageKey" FROM account_deletion_storage_jobs')
           ? { rows: [{ storageKey: 'materials/private-one' }], rowCount: 1 }
           : { rows: [], rowCount: 1 };
       },
@@ -394,7 +394,7 @@ describe('Neon API entry', () => {
       connect: async () => client,
       query: async (sql: string) => {
         statements.push(sql);
-        return sql.startsWith('SELECT storage_key FROM account_deletion_storage_jobs')
+        return sql.startsWith('SELECT storage_key AS "storageKey" FROM account_deletion_storage_jobs')
           ? { rows: [{ storageKey: 'materials/retry-me' }], rowCount: 1 }
           : { rows: [], rowCount: 0 };
       },
