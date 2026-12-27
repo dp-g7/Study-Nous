@@ -17,7 +17,7 @@ import { canGoBackInBrowser, resolveRouteHistoryEntry, type StudyNousHistoryStat
 import { GenerationError, GenerationFeedback } from './generation-feedback';
 import { authClient } from './auth';
 import { AuthScreen } from './auth-screen';
-import { createAccountStorage, type AccountStorage } from './account-storage';
+import { clearAccountStorage, createAccountStorage, type AccountStorage } from './account-storage';
 import { RecallCard } from './recall-card';
 import { cleanUiText } from './ui-text';
 import { FocusCompletionModal, ReadyToFocusModal } from './focus-timer-modals';
@@ -327,20 +327,61 @@ function Dock({ route, go, avatarSrc }: { route: Route; go: (r: Route) => void; 
  </button>)}</nav>;
 }
 
-function ProfileIdentityPanel({ identity, accountEmail, onAvatarChange, onNameSave, onSignOut, onClose }: {
+function ProfileIdentityPanel({ identity, accountEmail, onAvatarChange, onNameSave, onSignOut, onAccountDeleted, onClose }: {
  identity: ProfileIdentity;
  accountEmail: string;
  onAvatarChange: (id: ProfileAvatarId) => void;
  onNameSave: (name: string) => void;
  onSignOut: () => void;
+ onAccountDeleted: () => void;
  onClose: () => void;
 }) {
  const [name, setName] = useState(identity.displayName);
+ const [deleteOpen, setDeleteOpen] = useState(false);
+ const [deleteEmail, setDeleteEmail] = useState('');
+ const [deletePassword, setDeletePassword] = useState('');
+ const [deleteConfirmation, setDeleteConfirmation] = useState('');
+ const [deleteError, setDeleteError] = useState('');
+ const [deleteBusy, setDeleteBusy] = useState(false);
  const reducedMotion = useReducedMotion();
  const panelRef = useRef<HTMLElement>(null);
  const normalizedName = normalizeDisplayName(name);
  const canUseName = normalizedName.length > 0;
  const nameChanged = normalizedName !== identity.displayName;
+ const handleAccountDeletion = async (event: FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+  setDeleteError('');
+  if (deleteEmail.trim().toLocaleLowerCase() !== accountEmail.trim().toLocaleLowerCase()) {
+   setDeleteError('Enter the email address shown above to confirm this account.');
+   return;
+  }
+  if (deleteConfirmation !== 'DELETE MY STUDY DATA') {
+   setDeleteError('Type DELETE MY STUDY DATA exactly to continue.');
+   return;
+  }
+  if (!authClient) {
+   setDeleteError('Account deletion is unavailable until secure sign-in is connected.');
+   return;
+  }
+  setDeleteBusy(true);
+  let studyDataDeleted = false;
+  try {
+   const reauthenticated = await authClient.signIn.email({ email: accountEmail, password: deletePassword });
+   if (reauthenticated.error) throw new Error(reauthenticated.error.message);
+   await api.delete('/api/account/data', { confirmation: 'DELETE MY STUDY DATA' });
+   studyDataDeleted = true;
+   const deleted = await authClient.deleteUser({ password: deletePassword });
+   if (deleted.error) throw new Error(deleted.error.message);
+   onAccountDeleted();
+  } catch (cause) {
+   const message = cause instanceof Error ? cause.message : 'Account deletion could not be completed.';
+   setDeleteError(studyDataDeleted
+    ? 'Your study data has been deleted, but the sign-in account is still open. Try again to finish closing it.'
+    : message);
+  } finally {
+   setDeleteBusy(false);
+  }
+ };
 
  useEffect(() => {
   const previousOverflow = document.body.style.overflow;
@@ -378,6 +419,20 @@ function ProfileIdentityPanel({ identity, accountEmail, onAvatarChange, onNameSa
     <button className="profile-identity-save" type="submit" disabled={!canUseName}>{!canUseName ? 'Enter your name' : nameChanged ? 'Save changes' : 'Done'}{canUseName && nameChanged && <ArrowRight size={16}/>}</button>
    </form>
    <div className="profile-account-session"><span>Signed in as</span><strong>{accountEmail}</strong><button type="button" onClick={onSignOut}>Sign out</button></div>
+   <section className="profile-account-delete">
+    <button type="button" className="profile-account-delete-toggle" aria-expanded={deleteOpen} aria-controls="profile-delete-account-form" onClick={() => { setDeleteOpen((open) => !open); setDeleteError(''); }}><Trash2 size={15}/>{deleteOpen ? 'Close account deletion' : 'Delete account'}</button>
+    {deleteOpen && <form id="profile-delete-account-form" className="profile-account-delete-form" onSubmit={(event) => void handleAccountDeletion(event)}>
+     <p>This permanently removes your study sessions, goals, chats, quizzes, flashcards, materials, and uploaded files.</p>
+     <label htmlFor="profile-delete-email">Confirm your email</label>
+     <input id="profile-delete-email" type="email" autoComplete="email" value={deleteEmail} onChange={(event) => setDeleteEmail(event.target.value)} required/>
+     <label htmlFor="profile-delete-password">Password</label>
+     <input id="profile-delete-password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required/>
+     <label htmlFor="profile-delete-confirmation">Type DELETE MY STUDY DATA</label>
+     <input id="profile-delete-confirmation" type="text" autoComplete="off" value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} required/>
+     {deleteError && <p className="profile-account-delete-error" role="alert">{deleteError}</p>}
+     <button className="profile-account-delete-submit" type="submit" disabled={deleteBusy || !deleteEmail.trim() || !deletePassword || deleteConfirmation !== 'DELETE MY STUDY DATA'}>{deleteBusy ? 'Deleting…' : 'Permanently delete account'}</button>
+    </form>}
+   </section>
   </motion.section>
  </motion.div>, document.body);
 }
@@ -1219,27 +1274,27 @@ const MANUAL_BREAK_COUNTS_KEY = 'studynous:manual-break-counts:v1';
 const AUTO_BREAK_PROGRESS_KEY = 'studynous:auto-break-progress:v1';
 const FOCUS_PROMPTS_HANDLED_KEY = 'studynous:focus-prompts-handled:v1';
 
-function readStoredNumberMap(key: string): Record<string, number> {
+function readStoredNumberMap(key: string, storage: AccountStorage = window.localStorage): Record<string, number> {
  try {
-  const value: unknown = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+  const value: unknown = JSON.parse(storage.getItem(key) ?? '{}');
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= 0));
  } catch { return {}; }
 }
 
-function readHandledFocusPromptIds() {
+function readHandledFocusPromptIds(storage: AccountStorage = window.localStorage) {
  try {
-  const value: unknown = JSON.parse(window.localStorage.getItem(FOCUS_PROMPTS_HANDLED_KEY) ?? '{}');
+  const value: unknown = JSON.parse(storage.getItem(FOCUS_PROMPTS_HANDLED_KEY) ?? '{}');
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {} as Record<string, true>;
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, true] => entry[1] === true));
  } catch { return {} as Record<string, true>; }
 }
 
-function markFocusPromptHandled(sessionId: string) {
- const handled = readHandledFocusPromptIds();
+function markFocusPromptHandled(sessionId: string, storage: AccountStorage = window.localStorage) {
+ const handled = readHandledFocusPromptIds(storage);
  handled[sessionId] = true;
  const recent = Object.fromEntries(Object.entries(handled).slice(-500));
- try { window.localStorage.setItem(FOCUS_PROMPTS_HANDLED_KEY, JSON.stringify(recent)); } catch { /* Keep the once-per-session guard in server state when storage is unavailable. */ }
+ try { storage.setItem(FOCUS_PROMPTS_HANDLED_KEY, JSON.stringify(recent)); } catch { /* Keep the once-per-session guard in server state when storage is unavailable. */ }
 }
 
 function BreakModal({ close, onPauseFocusTimer }: { close: () => void; onPauseFocusTimer?: () => Promise<void> }) {
@@ -2094,6 +2149,15 @@ function explainAccessError(error: unknown) {
  return 'StudyNous could not reach its Neon service. Check your connection and try again.';
 }
 
+function clearStudyNousSessionStorage() {
+ try {
+  for (let index = window.sessionStorage.length - 1; index >= 0; index -= 1) {
+   const key = window.sessionStorage.key(index);
+   if (key?.startsWith('studynous:')) window.sessionStorage.removeItem(key);
+  }
+ } catch { /* Tab storage is optional and contains no server records. */ }
+}
+
 export default function App() {
  const [authReady, setAuthReady] = useState(false);
  const [accountEmail, setAccountEmail] = useState('');
@@ -2115,19 +2179,25 @@ export default function App() {
  }, []);
  useEffect(() => { void refreshAuth(); }, [refreshAuth]);
  useEffect(() => {
-  const requireSignIn = () => { setAccountEmail(''); setAccountId(''); };
+  const requireSignIn = () => { clearStudyNousSessionStorage(); setAccountEmail(''); setAccountId(''); };
   window.addEventListener('studynous:auth-required', requireSignIn);
   return () => window.removeEventListener('studynous:auth-required', requireSignIn);
  }, []);
  const signOut = useCallback(async () => {
-  try { await authClient?.signOut(); setAccountEmail(''); setAccountId(''); } catch { /* Keep the signed-in app visible until the server confirms sign-out. */ }
+  try { await authClient?.signOut(); clearStudyNousSessionStorage(); setAccountEmail(''); setAccountId(''); } catch { /* Keep the signed-in app visible until the server confirms sign-out. */ }
  }, []);
+ const finishAccountDeletion = useCallback(() => {
+  try { clearAccountStorage(window.localStorage, accountId); } catch { /* The account is already deleted on the server. */ }
+  clearStudyNousSessionStorage();
+  setAccountEmail('');
+  setAccountId('');
+ }, [accountId]);
  if (!authReady) return <main className="study-auth-loading" role="status">Opening your private study space…</main>;
  if (!accountEmail) return <AuthScreen onSignedIn={refreshAuth}/>;
- return <StudyNousApp key={accountId} accountId={accountId} accountEmail={accountEmail} onSignOut={() => void signOut()}/>;
+ return <StudyNousApp key={accountId} accountId={accountId} accountEmail={accountEmail} onSignOut={() => void signOut()} onAccountDeleted={finishAccountDeletion}/>;
 }
 
-function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: string; accountEmail: string; onSignOut: () => void }) {
+function StudyNousApp({ accountId, accountEmail, onSignOut, onAccountDeleted }: { accountId: string; accountEmail: string; onSignOut: () => void; onAccountDeleted: () => void }) {
  const [appData, setAppData] = useState<AppBootstrap|null>(null);
  const accountStorage = useMemo(() => createAccountStorage(window.localStorage, accountId), [accountId]);
  const [profileIdentity, setProfileIdentity] = useState<ProfileIdentity>(() => readProfileIdentity(accountStorage));
@@ -2208,7 +2278,7 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
  const [timerSeconds,setTimerSeconds]=useState(25*60); const [timerRunning,setTimerRunning]=useState(false);
  const [focusSession, setFocusSession] = useState<FocusSessionRecord | null>(null);
  const [studyBreak, setStudyBreak] = useState<StudyBreakState | null>(null);
- const [manualBreakCounts, setManualBreakCounts] = useState<Record<string, number>>(() => readStoredNumberMap(MANUAL_BREAK_COUNTS_KEY));
+ const [manualBreakCounts, setManualBreakCounts] = useState<Record<string, number>>(() => readStoredNumberMap(MANUAL_BREAK_COUNTS_KEY, accountStorage));
  const [breakError, setBreakError] = useState('');
  const automaticReminderPending = useRef(false);
  const [focusError, setFocusError] = useState('');
@@ -2251,7 +2321,7 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
  api.get<{ hasStarted: boolean }>(`/api/focus-sessions/study-session/${encodeURIComponent(focusPrompt.sessionId)}`).then(({ hasStarted }) => {
  if (!current) return;
  if (hasStarted) {
- markFocusPromptHandled(focusPrompt.sessionId);
+  markFocusPromptHandled(focusPrompt.sessionId, accountStorage);
  setFocusPrompt((candidate) => candidate?.sessionId === focusPrompt.sessionId ? null : candidate);
  }
  else {
@@ -2265,7 +2335,7 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
  });
  }, 3000);
  return () => { current = false; window.clearTimeout(timeout); };
- }, [focusPrompt, route, selectedStudySessionId]);
+ }, [accountStorage, focusPrompt, route, selectedStudySessionId]);
  useEffect(() => {
  if (!timerRunning || !focusSession || focusSession.status !== 'running') return;
  const runningSession = focusSession;
@@ -2366,10 +2436,10 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
    if (studyBreak.resumeAfter) await pauseFocusTimerForBreak();
    const next = { ...manualBreakCounts, [studyBreak.sessionKey]: (manualBreakCounts[studyBreak.sessionKey] ?? 0) + 1 };
    setManualBreakCounts(next);
-   try { window.localStorage.setItem(MANUAL_BREAK_COUNTS_KEY, JSON.stringify(next)); } catch { /* Keep the per-session limit in memory if storage is unavailable. */ }
+   try { accountStorage.setItem(MANUAL_BREAK_COUNTS_KEY, JSON.stringify(next)); } catch { /* Keep the per-session limit in memory if storage is unavailable. */ }
    setStudyBreak({ ...studyBreak, stage: 'resting', endsAt: Date.now() + minutes * 60_000 });
   } catch (cause) { setBreakError(explainAccessError(cause)); throw cause; }
- }, [manualBreakCounts, manualBreakLimit, pauseFocusTimerForBreak, studyBreak]);
+ }, [accountStorage, manualBreakCounts, manualBreakLimit, pauseFocusTimerForBreak, studyBreak]);
  const startAutomaticBreak = useCallback(() => {
   if (!studyBreak || studyBreak.source !== 'automatic') return;
   setStudyBreak({ ...studyBreak, stage: 'resting', endsAt: Date.now() + 5 * 60_000 });
@@ -2387,13 +2457,13 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
  const endBreakWithConfirmation = useCallback(() => {
   if (studyBreak?.stage === 'resting') setStudyBreak({ ...studyBreak, stage: 'confirm' });
  }, [studyBreak]);
- const autoProgressRef = useRef<Record<string, number>>(readStoredNumberMap(AUTO_BREAK_PROGRESS_KEY));
+ const autoProgressRef = useRef<Record<string, number>>(readStoredNumberMap(AUTO_BREAK_PROGRESS_KEY, accountStorage));
  const activeStudyKey = focusSession ? (focusSession.studySessionId ?? 'general') : selectedStudySessionId ?? focusTaskRecord?.id ?? 'general';
  const pauseForBreakRef = useRef(pauseFocusTimerForBreak);
  pauseForBreakRef.current = pauseFocusTimerForBreak;
  useEffect(() => {
-  autoProgressRef.current = readStoredNumberMap(AUTO_BREAK_PROGRESS_KEY);
- }, [activeStudyKey]);
+  autoProgressRef.current = readStoredNumberMap(AUTO_BREAK_PROGRESS_KEY, accountStorage);
+ }, [accountStorage, activeStudyKey]);
  useEffect(() => {
   if (!timerRunning || focusSession?.status !== 'running' || studyBreak || automaticReminderPending.current) return;
   const interval = window.setInterval(() => {
@@ -2402,12 +2472,12 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
    if (elapsed < 35 * 60) {
     progress[activeStudyKey] = elapsed;
     autoProgressRef.current = progress;
-    try { window.localStorage.setItem(AUTO_BREAK_PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Keep the in-memory cadence if storage is unavailable. */ }
+    try { accountStorage.setItem(AUTO_BREAK_PROGRESS_KEY, JSON.stringify(progress)); } catch { /* Keep the in-memory cadence if storage is unavailable. */ }
     return;
    }
    progress[activeStudyKey] = 0;
    autoProgressRef.current = progress;
-   try { window.localStorage.setItem(AUTO_BREAK_PROGRESS_KEY, JSON.stringify(progress)); } catch { /* The timer still gets its reminder in this tab. */ }
+   try { accountStorage.setItem(AUTO_BREAK_PROGRESS_KEY, JSON.stringify(progress)); } catch { /* The timer still gets its reminder in this tab. */ }
    automaticReminderPending.current = true;
    void pauseForBreakRef.current().then(() => {
     setBreakError('');
@@ -2415,11 +2485,11 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
    }).catch(() => undefined).finally(() => { automaticReminderPending.current = false; });
   }, 1000);
   return () => window.clearInterval(interval);
- }, [activeStudyKey, focusSession?.status, studyBreak, timerRunning]);
+ }, [accountStorage, activeStudyKey, focusSession?.status, studyBreak, timerRunning]);
  const dismissFocusPrompt = useCallback(() => {
- if (focusPrompt) markFocusPromptHandled(focusPrompt.sessionId);
+  if (focusPrompt) markFocusPromptHandled(focusPrompt.sessionId, accountStorage);
  setFocusPrompt(null);
- }, [focusPrompt]);
+ }, [accountStorage, focusPrompt]);
  const startFocusFromPrompt = useCallback(async (minutes: number) => {
  if (!focusPrompt) return false;
  const session = appData?.sessions.find((entry) => entry.id === focusPrompt.sessionId);
@@ -2536,7 +2606,7 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
  setAutoStartPlanTool(destination === 'quiz' || destination === 'cards'
  ? session?.isManualCalendarEvent && !session.materialId ? null : { sessionId: id, tool: destination }
  : null);
- if (session && (session.status === 'planned' || session.status === 'in_progress') && !readHandledFocusPromptIds()[id]) {
+ if (session && (session.status === 'planned' || session.status === 'in_progress') && !readHandledFocusPromptIds(accountStorage)[id]) {
  setFocusError('');
  setFocusPrompt({ sessionId: id, destination, defaultMinutes: Math.max(1, Math.min(480, Number(stepDetails.planStepEstimatedMinutes ?? session.estimatedMinutes) || 25)), stage: 'pending' });
  } else {
@@ -2567,5 +2637,5 @@ function StudyNousApp({ accountId, accountEmail, onSignOut }: { accountId: strin
  const focusPromptTitle = focusPromptSession?.planStepTitle ?? focusPromptSession?.title ?? 'Study session';
  const focusPromptMinutes = focusPromptSession?.planStepEstimatedMinutes ?? focusPrompt?.defaultMinutes ?? 25;
  const immersiveStudyTool = route === 'session' || route === 'cards' || route === 'quiz' || route === 'study-choice';
- return <div className={`app route-${route}`}><div className="ambient ambient-a"/><div className="ambient ambient-b"/>{!immersiveStudyTool && <Topbar identity={profileIdentity} onOpenIdentity={openProfileIdentity}/>}<AnimatePresence mode="wait">{<div className="route-view" key={route}>{screen}</div>}</AnimatePresence>{route !== 'study-choice' && <Dock route={route} go={go} avatarSrc={avatarSourceFor(profileIdentity.avatarId)}/>}<AnimatePresence>{profileIdentityOpen && <ProfileIdentityPanel identity={profileIdentity} accountEmail={accountEmail} onAvatarChange={updateProfileAvatar} onNameSave={saveProfileName} onSignOut={onSignOut} onClose={closeProfileIdentity}/>}</AnimatePresence><AnimatePresence>{focusPrompt?.stage === 'open' && focusPromptSession && <ReadyToFocusModal title={focusPromptTitle} subject={focusPromptGoal?.subject || 'Study session'} defaultMinutes={focusPromptMinutes} error={focusError} onStart={startFocusFromPrompt} onNotNow={dismissFocusPrompt}/>}{focusCompletionOpen && <FocusCompletionModal minutes={focusCompletedMinutes} error={focusCompletionError} saving={focusCompletionSaving} onFinishSession={() => void finishStudySession()} onKeepStudying={keepStudying}/>}{studyBreak && <StudyBreakExperience value={studyBreak} manualCount={manualBreakCounts[studyBreak.sessionKey] ?? 0} manualLimit={studyBreak.manualLimit ?? manualBreakLimit} error={breakError} onStartManual={startManualBreak} onStartAutomatic={startAutomaticBreak} onContinueAutomatic={() => void continueAfterBreak()} onRequestEnd={endBreakWithConfirmation} onConfirmReturn={() => continueAfterBreak()} onKeepResting={keepRestingOrCloseBreak}/>}</AnimatePresence></div>;
+ return <div className={`app route-${route}`}><div className="ambient ambient-a"/><div className="ambient ambient-b"/>{!immersiveStudyTool && <Topbar identity={profileIdentity} onOpenIdentity={openProfileIdentity}/>}<AnimatePresence mode="wait">{<div className="route-view" key={route}>{screen}</div>}</AnimatePresence>{route !== 'study-choice' && <Dock route={route} go={go} avatarSrc={avatarSourceFor(profileIdentity.avatarId)}/>}<AnimatePresence>{profileIdentityOpen && <ProfileIdentityPanel identity={profileIdentity} accountEmail={accountEmail} onAvatarChange={updateProfileAvatar} onNameSave={saveProfileName} onSignOut={onSignOut} onAccountDeleted={onAccountDeleted} onClose={closeProfileIdentity}/>}</AnimatePresence><AnimatePresence>{focusPrompt?.stage === 'open' && focusPromptSession && <ReadyToFocusModal title={focusPromptTitle} subject={focusPromptGoal?.subject || 'Study session'} defaultMinutes={focusPromptMinutes} error={focusError} onStart={startFocusFromPrompt} onNotNow={dismissFocusPrompt}/>}{focusCompletionOpen && <FocusCompletionModal minutes={focusCompletedMinutes} error={focusCompletionError} saving={focusCompletionSaving} onFinishSession={() => void finishStudySession()} onKeepStudying={keepStudying}/>}{studyBreak && <StudyBreakExperience value={studyBreak} manualCount={manualBreakCounts[studyBreak.sessionKey] ?? 0} manualLimit={studyBreak.manualLimit ?? manualBreakLimit} error={breakError} onStartManual={startManualBreak} onStartAutomatic={startAutomaticBreak} onContinueAutomatic={() => void continueAfterBreak()} onRequestEnd={endBreakWithConfirmation} onConfirmReturn={() => continueAfterBreak()} onKeepResting={keepRestingOrCloseBreak}/>}</AnimatePresence></div>;
 }

@@ -6966,3 +6966,14 @@ body:has(.app.route-study-choice) { overflow:hidden; }
 .profile-account-session span { color:#668399; font-size:9px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; }
 .profile-account-session strong { overflow-wrap:anywhere; color:#284964; font-size:12px; font-weight:600; }
 .profile-account-session button { min-height:36px; justify-self:start; margin-top:6px; padding:0 13px; border:1px solid rgba(69,113,140,.22); border-radius:10px; color:#315b72; background:rgba(255,255,255,.58); font-size:11px; font-weight:600; }
+.profile-account-delete { margin-top:14px; padding-top:12px; border-top:1px solid rgba(165,87,75,.16); }
+.profile-account-delete-toggle { min-height:38px; display:inline-flex; align-items:center; gap:8px; padding:0 12px; border:1px solid rgba(165,87,75,.22); border-radius:11px; color:#9c4e47; background:rgba(255,255,255,.55); font:600 11px var(--body); }
+.profile-account-delete-form { display:grid; gap:8px; margin-top:12px; padding:13px; border:1px solid rgba(165,87,75,.17); border-radius:14px; background:rgba(255,255,255,.43); }
+.profile-account-delete-form p { margin:0 0 3px; color:#765d57; font:400 11px/1.5 var(--body); }
+.profile-account-delete-form label { margin-top:3px; color:#5f5551; font:600 10px/1.3 var(--body); }
+.profile-account-delete-form input { width:100%; min-height:40px; padding:0 11px; border:1px solid rgba(129,105,93,.22); border-radius:10px; color:#344857; background:rgba(255,255,255,.82); font:500 12px var(--body); outline:none; }
+.profile-account-delete-form input:focus { border-color:#bd8072; box-shadow:0 0 0 3px rgba(189,128,114,.13); }
+.profile-account-delete-form .profile-account-delete-error { margin:2px 0; color:#9d3f37; font-weight:600; }
+.profile-account-delete-submit { min-height:42px; margin-top:3px; padding:0 12px; border:1px solid rgba(146,56,52,.28); border-radius:11px; color:#fffaf6; background:#9f4f4a; font:600 11px var(--body); }
+.profile-account-delete-submit:disabled { opacity:.48; cursor:not-allowed; }
+.profile-account-delete-toggle:focus-visible,.profile-account-delete-submit:focus-visible { outline:3px solid rgba(189,128,114,.4); outline-offset:3px; }

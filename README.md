@@ -4,7 +4,7 @@ StudyNous is a responsive study workspace with AI-guided learning, material anal
 
 ## Product status
 
-The repository contains the web application and a Neon/Gemini backend implementation. It is currently a pre-revenue web product, not a finished native App Store or Google Play release. The source includes Neon Managed Auth email/password sign-in and verified account ownership in the API. Those changes still need to be enabled, migrated, and deployed in the production project. Review the current release gates in [`docs/acquisition-readiness.md`](docs/acquisition-readiness.md) before describing the app as production-ready.
+The repository contains the web application and a Neon/Gemini backend implementation. It is currently a pre-revenue web product, not a finished native App Store or Google Play release. The source includes Neon Managed Auth email/password sign-in, verified account ownership, and a self-service data/account deletion flow. Those changes still need to be enabled, migrated, and deployed in the production project; Neon Auth must also permit the user deletion endpoint. Review the current release gates in [`docs/acquisition-readiness.md`](docs/acquisition-readiness.md) before describing the app as production-ready.
 
 The StudyNous landing page is being prepared separately from this application repository.
 
@@ -17,13 +17,13 @@ The StudyNous landing page is being prepared separately from this application re
 - **Material storage:** the private Neon Object Storage bucket named `uploads`; the API issues short-lived upload and download URLs.
 - **AI:** Google Gemini is called from Neon Functions. Its key must remain in server-side environment settings.
 
-Each protected API request must have a verified Managed Auth account. SQL reads and writes are scoped to that account. Legacy records without a verified account mapping are preserved but inaccessible until reviewed. No account-deletion flow is implemented yet.
+Each protected API request must have a verified Managed Auth account. SQL reads and writes are scoped to that account. Legacy records without a verified account mapping are preserved but inaccessible until reviewed. Account deletion reauthenticates, deletes the signed-in account's owned study records, queues private file cleanup for retry, then asks Neon Auth to delete the identity.
 
 ## Local development
 
 1. Install the locked dependencies with `npm ci`.
 2. Copy `.env.example` to `.env.local` and configure `VITE_NEON_AUTH_URL` for the Neon branch used by the client, `STUDYNOUS_ALLOWED_ORIGINS` for the exact app origin, and only the other values needed for your local setup.
-3. Apply database migrations with `npm run db:migrate`. This command requires `DATABASE_URL_UNPOOLED`.
+3. Apply database migrations through `012_account_deletion_cleanup.sql` with `npm run db:migrate`. This command requires `DATABASE_URL_UNPOOLED`.
 4. Start the client with `npm run dev` and open `http://localhost:5173`.
 
 By default, the client can fall back to the configured StudyNous Neon Function URLs in `src/api.ts`. Set the `NEON_FUNCTION_*_BASE_URL` values in `.env.local` to point a development build at a development branch. Keep local writes away from production data.

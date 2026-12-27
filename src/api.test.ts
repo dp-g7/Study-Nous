@@ -38,6 +38,16 @@ describe('StudyNous API client', () => {
     expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Authorization')).toBe(false);
   });
 
+  it('sends a confirmation body on authenticated DELETE requests', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json({ dataDeleted: true }));
+    const client = new StudyNousApi('https://api.test', fetchMock, {}, async () => 'verified-token');
+
+    await client.delete('/api/account/data', { confirmation: 'DELETE MY STUDY DATA' });
+
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('DELETE');
+    expect(fetchMock.mock.calls[0][1]?.body).toBe(JSON.stringify({ confirmation: 'DELETE MY STUDY DATA' }));
+  });
+
   it('attaches the verified account bearer token to API requests', async () => {
     const token = 'signed-in-account-token';
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => Response.json({ ok: true }));

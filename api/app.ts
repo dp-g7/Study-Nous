@@ -23,6 +23,7 @@ export type ApiOptions = {
   now?: () => Date;
   createMaterialUpload?: typeof createMaterialUpload;
   loadStoredMaterial?: typeof getStoredMaterial;
+  deleteStoredMaterial?: typeof deleteStoredMaterial;
   routeScope?: 'api' | 'materials' | 'planner' | 'coach' | 'quiz' | 'flashcards' | 'calendar';
   resolveProfileId?: (request: Request) => Promise<string | null> | string | null;
   allowedOrigins?: string[];
@@ -60,6 +61,7 @@ const goalRequest = z.object({
   materialIds: z.array(z.string().uuid()).max(10).default([]),
 });
 const soundPreferenceRequest = z.object({ name: z.string().min(1).max(60), volume: z.number().int().min(0).max(100) });
+const accountDataDeleteRequest = z.object({ confirmation: z.string().trim().max(40) });
 const calendarEventRequest = z.object({
   topic: z.string().trim().min(1).max(180),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -315,6 +317,81 @@ export function createApiApp(options: ApiOptions = {}) {
       db.query('SELECT sound_name AS "soundName", volume FROM sound_preferences WHERE owner_profile_id = $1', [profileId]),
     ]);
     return c.json({ goals: goals.rows, materials: materials.rows, sessions: sessions.rows, topics: topics.rows, decks: decks.rows, sound: preferences.rows[0] ?? { soundName: 'Soft blue', volume: 34 } });
+  });
+
+  app.delete('/api/account/data', async (c) => {
+    const profileId = requiredStudyProfileId(c.get('profileId'));
+    const request = await readJson(c.req.raw, accountDataDeleteRequest);
+    if (request.confirmation !== 'DELETE MY STUDY DATA') {
+      throw new ApiError(400, 'ACCOUNT_DELETE_CONFIRMATION_REQUIRED', 'Confirm account data deletion in StudyNous and try again.');
+    }
+    const db = requirePool(options.pool);
+    await inTransaction(db, async (client) => {
+      const boundaryCheck = await client.query(
+        `WITH owned_goals AS (SELECT id FROM study_goals WHERE owner_profile_id = $1),
+             owned_materials AS (SELECT id FROM materials WHERE owner_profile_id = $1),
+             owned_sessions AS (SELECT id FROM study_sessions WHERE owner_profile_id = $1),
+             owned_topics AS (SELECT id FROM topics WHERE owner_profile_id = $1),
+             owned_steps AS (SELECT id FROM study_plan_steps WHERE goal_id IN (SELECT id FROM owned_goals) OR source_session_id IN (SELECT id FROM owned_sessions))
+         SELECT EXISTS (
+           SELECT 1 FROM study_sessions s JOIN owned_goals g ON g.id = s.goal_id WHERE s.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM topics t JOIN owned_goals g ON g.id = t.goal_id WHERE t.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM flashcard_decks d JOIN owned_goals g ON g.id = d.goal_id WHERE d.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM quiz_sets q JOIN owned_goals g ON g.id = q.goal_id WHERE q.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM chat_threads t JOIN owned_goals g ON g.id = t.goal_id WHERE t.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM goal_materials gm JOIN owned_goals g ON g.id = gm.goal_id JOIN materials m ON m.id = gm.material_id WHERE m.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM goal_materials gm JOIN owned_materials m ON m.id = gm.material_id JOIN study_goals g ON g.id = gm.goal_id WHERE g.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM materials own JOIN materials other ON other.storage_key = own.storage_key WHERE own.owner_profile_id = $1 AND other.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM topics t JOIN owned_materials m ON m.id = t.material_id WHERE t.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM study_sessions s JOIN owned_topics t ON t.id = s.topic_id WHERE s.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM study_sessions s JOIN owned_materials m ON m.id = s.material_id WHERE s.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM flashcard_decks d JOIN owned_materials m ON m.id = d.material_id WHERE d.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM quiz_sets q JOIN owned_materials m ON m.id = q.material_id WHERE q.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM chat_threads t JOIN owned_materials m ON m.id = t.material_id WHERE t.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM chat_thread_materials tm JOIN owned_materials m ON m.id = tm.material_id JOIN chat_threads t ON t.id = tm.thread_id WHERE t.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM chat_threads t JOIN owned_sessions s ON s.id = t.study_session_id WHERE t.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM flashcard_decks d JOIN owned_sessions s ON s.id = d.study_session_id WHERE d.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM quiz_sets q JOIN owned_sessions s ON s.id = q.study_session_id WHERE q.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM focus_sessions f JOIN owned_sessions s ON s.id = f.study_session_id WHERE f.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM study_plan_steps ps JOIN owned_sessions s ON s.id = ps.source_session_id JOIN study_goals g ON g.id = ps.goal_id WHERE g.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM study_plan_steps ps JOIN owned_goals g ON g.id = ps.goal_id JOIN study_sessions s ON s.id = ps.source_session_id WHERE s.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM study_sessions s JOIN study_goals g ON g.id = s.goal_id WHERE s.owner_profile_id = $1 AND g.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM flashcards f JOIN owned_topics t ON t.id = f.topic_id JOIN flashcard_decks d ON d.id = f.deck_id WHERE d.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM quiz_questions q JOIN owned_topics t ON t.id = q.topic_id JOIN quiz_sets s ON s.id = q.quiz_id WHERE s.owner_profile_id IS DISTINCT FROM $1
+           UNION ALL SELECT 1 FROM focus_sessions f JOIN owned_steps s ON s.id = f.plan_step_id WHERE f.owner_profile_id IS DISTINCT FROM $1
+         ) AS "hasBoundaryConflict"`,
+        [profileId],
+      );
+      if (boundaryCheck.rows[0]?.hasBoundaryConflict) {
+        throw new ApiError(409, 'ACCOUNT_DATA_BOUNDARY_CONFLICT', 'Deletion paused because some linked records cross accounts. No study data was changed.');
+      }
+      await client.query(
+        'INSERT INTO account_deletion_storage_jobs (owner_profile_id, storage_key) SELECT $1, storage_key FROM materials WHERE owner_profile_id = $1 ON CONFLICT (owner_profile_id, storage_key) DO NOTHING',
+        [profileId],
+      );
+      await client.query('DELETE FROM chat_threads WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM research_breaks WHERE study_session_id IN (SELECT id FROM study_sessions WHERE owner_profile_id = $1)', [profileId]);
+      await client.query('DELETE FROM focus_sessions WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM quiz_sets WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM flashcard_decks WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM study_sessions WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM study_goals WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM topics WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM materials WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM activity_events WHERE owner_profile_id = $1', [profileId]);
+      await client.query('DELETE FROM sound_preferences WHERE owner_profile_id = $1', [profileId]);
+    });
+
+    const pendingFiles = await db.query('SELECT storage_key AS "storageKey" FROM account_deletion_storage_jobs WHERE owner_profile_id = $1 ORDER BY created_at', [profileId]);
+    for (const row of pendingFiles.rows as Array<{ storageKey: string }>) {
+      try {
+        await (options.deleteStoredMaterial ?? deleteStoredMaterial)(row.storageKey);
+      } catch {
+        throw new ApiError(503, 'ACCOUNT_DATA_CLEANUP_PENDING', 'Your study records are deleted, but private file cleanup needs another attempt. Your account is still open; retry account deletion shortly.');
+      }
+      await db.query('DELETE FROM account_deletion_storage_jobs WHERE owner_profile_id = $1 AND storage_key = $2', [profileId, row.storageKey]);
+    }
+    return c.json({ dataDeleted: true });
   });
 
   app.get('/api/calendar', async (c) => {

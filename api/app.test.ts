@@ -295,6 +295,124 @@ describe('Neon API entry', () => {
     expect(await response.json()).toMatchObject({ error: { code: 'THREAD_NOT_FOUND' } });
   });
 
+  it('requires an explicit account-data deletion confirmation before accessing the database', async () => {
+    let connected = false;
+    const app = createApiApp({ pool: { connect: async () => { connected = true; throw new Error('unexpected database access'); } } as unknown as Pool });
+
+    const response = await app.request('/api/account/data', {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ confirmation: 'no' }),
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: 'ACCOUNT_DELETE_CONFIRMATION_REQUIRED' } });
+    expect(connected).toBe(false);
+  });
+
+  it('refuses account cleanup when owned rows point at another profile’s data', async () => {
+    const statements: string[] = [];
+    const client = {
+      query: async (sql: string) => {
+        statements.push(sql);
+        return sql.includes('hasBoundaryConflict') ? { rows: [{ hasBoundaryConflict: true }], rowCount: 1 } : { rows: [], rowCount: 0 };
+      },
+      release: () => undefined,
+    };
+    const app = createApiApp({ pool: { connect: async () => client } as unknown as Pool });
+
+    const response = await app.request('/api/account/data', {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ confirmation: 'DELETE MY STUDY DATA' }),
+    });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: { code: 'ACCOUNT_DATA_BOUNDARY_CONFLICT' } });
+    expect(statements.some((sql) => sql.startsWith('DELETE FROM'))).toBe(false);
+    expect(statements.at(-1)).toBe('ROLLBACK');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(statements.find((sql) => sql.includes('hasBoundaryConflict'))).toContain('owned_topics');
+    expect(statements.find((sql) => sql.includes('hasBoundaryConflict'))).toContain('storage_key');
+  });
+
+  it('deletes only the signed-in profile data and retries private-file cleanup from durable jobs', async () => {
+    const profileId = '7c4ad68f-145d-43db-9959-9ef3e0f16bc7';
+    const statements: Array<{ sql: string; params?: unknown[] }> = [];
+    const deletedObjects: string[] = [];
+    const client = {
+      query: async (sql: string, params?: unknown[]) => {
+        statements.push({ sql, params });
+        if (sql.includes('hasBoundaryConflict')) return { rows: [{ hasBoundaryConflict: false }], rowCount: 1 };
+        if (sql.startsWith('SELECT storage_key FROM materials')) return { rows: [{ storageKey: 'materials/private-one' }], rowCount: 1 };
+        return { rows: [], rowCount: 0 };
+      },
+      release: () => undefined,
+    };
+    const pool = {
+      connect: async () => client,
+      query: async (sql: string, params?: unknown[]) => {
+        statements.push({ sql, params });
+        return sql.startsWith('SELECT storage_key FROM account_deletion_storage_jobs')
+          ? { rows: [{ storageKey: 'materials/private-one' }], rowCount: 1 }
+          : { rows: [], rowCount: 1 };
+      },
+    } as unknown as Pool;
+    const app = createApiApp({ pool, deleteStoredMaterial: async (key) => { deletedObjects.push(key); } });
+
+    const response = await app.request('/api/account/data', {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ confirmation: 'DELETE MY STUDY DATA' }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ dataDeleted: true });
+    expect(deletedObjects).toEqual(['materials/private-one']);
+    const ownerDeletes = statements.filter(({ sql }) => sql.startsWith('DELETE FROM') && !sql.includes('account_deletion_storage_jobs') && !sql.startsWith('DELETE FROM research_breaks'));
+    expect(ownerDeletes.length).toBeGreaterThanOrEqual(8);
+    expect(ownerDeletes.every(({ sql }) => sql.includes('owner_profile_id = $1'))).toBe(true);
+    expect(ownerDeletes.every(({ params }) => params?.[0] === profileId)).toBe(true);
+    const researchBreakDelete = statements.find(({ sql }) => sql.startsWith('DELETE FROM research_breaks'));
+    expect(researchBreakDelete?.sql).toContain('study_sessions WHERE owner_profile_id = $1');
+    expect(researchBreakDelete?.params).toEqual([profileId]);
+    expect(statements.some(({ sql }) => sql.includes('INSERT INTO account_deletion_storage_jobs'))).toBe(true);
+    expect(statements.some(({ sql }) => sql === 'COMMIT')).toBe(true);
+  });
+
+  it('keeps failed private-file cleanup jobs available for a later retry', async () => {
+    const profileId = '7c4ad68f-145d-43db-9959-9ef3e0f16bc7';
+    const statements: string[] = [];
+    const client = {
+      query: async (sql: string) => {
+        statements.push(sql);
+        return sql.includes('hasBoundaryConflict') ? { rows: [{ hasBoundaryConflict: false }], rowCount: 1 } : { rows: [], rowCount: 0 };
+      },
+      release: () => undefined,
+    };
+    const pool = {
+      connect: async () => client,
+      query: async (sql: string) => {
+        statements.push(sql);
+        return sql.startsWith('SELECT storage_key FROM account_deletion_storage_jobs')
+          ? { rows: [{ storageKey: 'materials/retry-me' }], rowCount: 1 }
+          : { rows: [], rowCount: 0 };
+      },
+    } as unknown as Pool;
+    const app = createApiApp({ pool, deleteStoredMaterial: async () => { throw new Error('storage offline'); } });
+
+    const response = await app.request('/api/account/data', {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json', 'x-studynous-profile-id': profileId },
+      body: JSON.stringify({ confirmation: 'DELETE MY STUDY DATA' }),
+    });
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: { code: 'ACCOUNT_DATA_CLEANUP_PENDING' } });
+    expect(statements.some((sql) => sql === 'COMMIT')).toBe(true);
+    expect(statements.some((sql) => sql.startsWith('DELETE FROM account_deletion_storage_jobs'))).toBe(false);
+  });
+
   it('loads a saved chat thread and its messages in chronological order', async () => {
     const threadId = '0e7f0b10-dc65-49ae-bcd8-d6545295f38b';
     const sessionId = 'a69c7059-a13e-4e14-b801-b2699115091b';

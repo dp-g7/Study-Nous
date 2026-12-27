@@ -41,8 +41,8 @@ export class StudyNousApi {
     return this.request<T>(path, { method: 'PATCH', body: JSON.stringify(body) });
   }
 
-  delete<T = void>(path: string) {
-    return this.request<T>(path, { method: 'DELETE' });
+  delete<T = void>(path: string, body?: unknown) {
+    return this.request<T>(path, { method: 'DELETE', ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   }
 
   async uploadMaterial(file: File) {
